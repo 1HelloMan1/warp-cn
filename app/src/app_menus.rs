@@ -9,6 +9,7 @@ use itertools::Itertools;
 use settings::manager::SettingsManager;
 use settings::Setting as _;
 use warp_core::context_flag::ContextFlag;
+use warp_i18n::{tr, tr_or};
 use warp_util::path::user_friendly_path;
 use warpui::actions::StandardAction;
 use warpui::keymap::{Keystroke, Trigger};
@@ -60,6 +61,44 @@ const EXPORT_DEFAULT_SETTINGS_CSV_MENU_ITEM_NAME: &str =
 const SETTINGS_CSV_FILE_NAME: &str = "warp_default_settings.csv";
 const MAX_RECENT_REPOS_IN_MENU: usize = 10;
 
+fn menu_label(key: &str, fallback: &str) -> String {
+    tr_or!(key, fallback)
+}
+
+fn translated_custom_action_name(name: &str) -> String {
+    match name {
+        "Settings" => tr!("settings.title"),
+        "Keyboard shortcuts" | "Keyboard Shortcuts" => tr!("settings.keyboard_shortcuts"),
+        "Appearance..." | "Appearance" => {
+            let mut label = tr!("settings.appearance");
+            if name.ends_with("...") {
+                label.push_str("...");
+            }
+            label
+        }
+        "About Warp" => format!("{} Warp", tr!("settings.about")),
+        "Command Palette" => tr!("menu.command_palette"),
+        "New Window" => tr!("menu.new_window"),
+        "New Tab" => tr!("menu.new_tab"),
+        "Copy" => tr!("common.copy"),
+        "Paste" => tr!("common.paste"),
+        "Close" => tr!("common.close"),
+        "Open" => tr!("common.open"),
+        "Save" => tr!("common.save"),
+        "Cancel" => tr!("common.cancel"),
+        "Delete" => tr!("common.delete"),
+        "Update" => tr!("common.update"),
+        "Restart" => tr!("common.restart"),
+        "Help" => tr!("menu.help"),
+        "Agent" => tr!("agent.agent"),
+        "Prompt" => tr!("agent.prompt"),
+        "Terminal" => tr!("settings.terminal"),
+        "Theme" => tr!("common.theme"),
+        "Language" => tr!("common.language"),
+        _ => name.to_string(),
+    }
+}
+
 /// Creates the root app menu bar
 pub fn menu_bar(ctx: &mut AppContext) -> MenuBar {
     MenuBar::new(vec![
@@ -80,10 +119,11 @@ pub fn menu_bar(ctx: &mut AppContext) -> MenuBar {
 // Menu here instead of MenuBar, since we only need one vec<MenuItem> in the dock
 // To create submenus, we could use MenuItem::Custom(CustomMenuItem::new_with_submenu(...))
 pub fn dock_menu() -> Menu {
+    let new_window_label = tr!("menu.new_window");
     Menu::new(
-        "New Window",
+        new_window_label.clone(),
         vec![MenuItem::Custom(CustomMenuItem::new(
-            "New Window",
+            &new_window_label,
             move |ctx| {
                 ctx.dispatch_global_action("root_view:open_new", &());
                 ctx.dispatch_global_action("workspace:save_app", &());
@@ -100,6 +140,7 @@ fn custom_shortcut(action: CustomAction) -> Option<Keystroke> {
 
 fn default_name(action: CustomAction, ctx: &AppContext) -> String {
     ctx.description_for_custom_action(action.into(), bindings::MAC_MENUS_CONTEXT)
+        .map(|name| translated_custom_action_name(&name))
         .unwrap_or_else(|| {
             debug_assert!(false, "action should have a name: {action:?}");
             "<NO DESCRIPTION>".into()
@@ -167,7 +208,7 @@ fn make_new_app_menu(ctx: &AppContext) -> Menu {
     ];
 
     menu_items.push(MenuItem::Custom(CustomMenuItem::new_with_submenu(
-        "Preferences",
+        &tr!("settings.preferences"),
         |_| (),
         no_updates,
         None,
@@ -229,7 +270,7 @@ fn make_new_app_menu(ctx: &AppContext) -> Menu {
     )));
     menu_items.push(MenuItem::Separator);
     menu_items.push(MenuItem::Custom(CustomMenuItem::new(
-        "Log out",
+        &tr!("auth.log_out"),
         auth::maybe_log_out,
         move |_, ctx| {
             let is_anonymous = AuthStateProvider::handle(ctx)
@@ -253,7 +294,7 @@ fn make_new_file_menu(ctx: &AppContext) -> Menu {
         MenuItem::Separator,
         updateable_custom_item_without_checkmark(CustomAction::OpenRepository, ctx),
         MenuItem::Custom(CustomMenuItem::new_with_submenu(
-            "Open Recent",
+            &menu_label("menu.open_recent", "Open Recent"),
             |_| (),
             |_props, ctx| {
                 let recent_repos = generate_recent_repos_for_menu(ctx);
@@ -543,7 +584,7 @@ fn make_new_ai_menu(ctx: &AppContext) -> Menu {
         ));
     }
 
-    Menu::new("AI", items)
+    Menu::new(tr!("settings.ai"), items)
 }
 
 fn make_new_blocks_menu(ctx: &AppContext) -> Menu {
@@ -921,8 +962,9 @@ fn feedback_menu_item() -> MenuItem {
 }
 
 fn make_new_help_menu() -> Menu {
+    let help_label = tr!("menu.help");
     Menu::new(
-        "Help",
+        help_label,
         vec![
             feedback_menu_item(),
             link_menu_item("Warp Documentation...", links::USER_DOCS_URL.into()),
@@ -961,7 +1003,7 @@ fn make_launch_config_menu_items(ctx: &mut AppContext) -> Vec<MenuItem> {
 
     // TODO(vorporeal): use non_updateable_custom_item() here instead
     launch_config_menu_items.push(MenuItem::Custom(CustomMenuItem::new(
-        "Save New...",
+        &tr!("menu.save_new"),
         custom_action_dispatcher(CustomAction::SaveCurrentConfig),
         no_updates,
         custom_shortcut(CustomAction::SaveCurrentConfig),
@@ -976,13 +1018,13 @@ fn make_new_elements_menu_items(ctx: &AppContext) -> Vec<MenuItem> {
     // shows its dedicated keystroke instead.
     let mut new_elements_menu = vec![
         MenuItem::Custom(CustomMenuItem::new(
-            "New Window",
+            &tr!("menu.new_window"),
             open_new_window,
             no_updates,
             Some(Keystroke::parse("cmd-n").expect("Valid keystroke")),
         )),
         MenuItem::Custom(CustomMenuItem::new(
-            "New Terminal Tab",
+            &tr!("menu.new_terminal_tab"),
             open_new_default_tab_or_window,
             move |_props: &MenuItemProperties, ctx: &mut AppContext| {
                 let mut changes = MenuItemPropertyChanges::default();
@@ -1007,7 +1049,7 @@ fn make_new_elements_menu_items(ctx: &AppContext) -> Vec<MenuItem> {
             Some(Keystroke::parse("cmd-t").expect("Valid keystroke")),
         )),
         MenuItem::Custom(CustomMenuItem::new(
-            "New Agent Tab",
+            &tr!("menu.new_agent_tab"),
             open_new_agent_tab_or_window,
             move |_props: &MenuItemProperties, ctx: &mut AppContext| {
                 let mut changes = MenuItemPropertyChanges::default();
@@ -1043,7 +1085,7 @@ fn make_new_elements_menu_items(ctx: &AppContext) -> Vec<MenuItem> {
     let reopen_session_action_updater =
         custom_action_updater(CustomAction::ReopenClosedSession, Box::new(|_| false));
     new_elements_menu.push(MenuItem::Custom(CustomMenuItem::new(
-        "Reopen closed session",
+        &tr!("menu.reopen_closed_session"),
         |ctx| {
             UndoCloseStack::handle(ctx).update(ctx, |stack, ctx| {
                 stack.undo_close(ctx);
@@ -1171,11 +1213,8 @@ fn custom_action_updater(
             changes.disabled = Some(binding.is_none());
             if let Some(binding) = binding {
                 if let Some(description) = binding.description {
-                    changes.name = Some(
-                        description
-                            .resolve(ctx, bindings::MAC_MENUS_CONTEXT)
-                            .into_owned(),
-                    );
+                    let name = description.resolve(ctx, bindings::MAC_MENUS_CONTEXT);
+                    changes.name = Some(translated_custom_action_name(&name));
                 }
                 changes.keystroke = Some(bindings::trigger_to_keystroke(binding.trigger));
             }

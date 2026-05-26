@@ -32,6 +32,7 @@ use warp_core::send_telemetry_from_ctx;
 use warp_core::settings::ToggleableSetting as _;
 use warp_core::ui::theme::color::internal_colors;
 use warp_editor::editor::NavigationKey;
+use warp_i18n::tr;
 use warpify_page::{WarpifyPageAction, WarpifyPageView};
 use warpui::elements::{
     Align, Border, ChildAnchor, ChildView, Clipped, ClippedScrollStateHandle, ClippedScrollable,
@@ -283,6 +284,36 @@ impl Display for SettingsSection {
 }
 
 impl SettingsSection {
+    pub fn display_label(&self) -> String {
+        match self {
+            Self::About => tr!("settings.about"),
+            Self::Account => tr!("settings.account"),
+            Self::AI => tr!("settings.ai"),
+            Self::Appearance => tr!("settings.appearance"),
+            Self::BillingAndUsage => tr!("settings.billing_and_usage"),
+            Self::Code => tr!("settings.code"),
+            Self::CloudEnvironments => tr!("settings.environments"),
+            Self::Features => tr!("settings.features"),
+            Self::Keybindings => tr!("settings.keyboard_shortcuts"),
+            Self::MCPServers => tr!("settings.mcp_servers"),
+            Self::OzCloudAPIKeys => tr!("settings.oz_cloud_api_keys"),
+            Self::Privacy => tr!("settings.privacy"),
+            Self::Referrals => tr!("settings.referrals"),
+            Self::SharedBlocks => tr!("settings.shared_blocks"),
+            Self::Teams => tr!("settings.teams"),
+            Self::WarpDrive => tr!("settings.warp_drive"),
+            Self::Warpify => tr!("settings.warpify"),
+            Self::WarpAgent => tr!("settings.warp_agent"),
+            Self::AgentProfiles => tr!("settings.profiles"),
+            Self::AgentMCPServers => tr!("settings.mcp_servers"),
+            Self::Knowledge => tr!("settings.knowledge"),
+            Self::ThirdPartyCLIAgents => tr!("settings.third_party_cli_agents"),
+            Self::CodeIndexing => tr!("settings.indexing_and_projects"),
+            Self::EditorAndCodeReview => tr!("settings.editor_and_code_review"),
+            _ => self.to_string(),
+        }
+    }
+
     /// Returns true if this section is a subpage under any umbrella.
     pub fn is_subpage(&self) -> bool {
         self.is_ai_subpage() || self.is_code_subpage() || self.is_cloud_platform_subpage()
@@ -1046,7 +1077,8 @@ pub struct SettingsView {
 
 impl SettingsView {
     pub fn new(page: Option<SettingsSection>, ctx: &mut ViewContext<Self>) -> Self {
-        let pane_configuration = ctx.add_model(|_ctx| PaneConfiguration::new("Settings"));
+        let pane_configuration =
+            ctx.add_model(|_ctx| PaneConfiguration::new(tr!("settings.title")));
 
         let global_resource_handles = GlobalResourceHandlesProvider::as_ref(ctx).get().clone();
         // Main settings page with accounts info
@@ -1180,7 +1212,7 @@ impl SettingsView {
                 ..Default::default()
             };
             let mut editor = EditorView::single_line(options, ctx);
-            editor.set_placeholder_text("Search", ctx);
+            editor.set_placeholder_text(tr!("common.search"), ctx);
             editor
         });
 
@@ -1223,19 +1255,19 @@ impl SettingsView {
         let mut nav_items = vec![
             SettingsNavItem::Page(SettingsSection::Account),
             SettingsNavItem::Umbrella(SettingsUmbrella::new(
-                "Agents",
+                tr!("agent.agent"),
                 SettingsSection::ai_subpages().to_vec(),
             )),
             SettingsNavItem::Page(SettingsSection::BillingAndUsage),
             SettingsNavItem::Umbrella(SettingsUmbrella::new(
-                "Code",
+                tr!("settings.code"),
                 vec![
                     SettingsSection::CodeIndexing,
                     SettingsSection::EditorAndCodeReview,
                 ],
             )),
             SettingsNavItem::Umbrella(SettingsUmbrella::new(
-                "Cloud platform",
+                tr!("settings.cloud_platform"),
                 vec![
                     SettingsSection::CloudEnvironments,
                     SettingsSection::OzCloudAPIKeys,
@@ -2699,7 +2731,7 @@ impl BackingView for SettingsView {
         _ctx: &view::HeaderRenderContext<'_>,
         _app: &AppContext,
     ) -> view::HeaderContent {
-        view::HeaderContent::simple("Settings")
+        view::HeaderContent::simple(tr!("settings.title"))
     }
 
     fn set_focus_handle(&mut self, focus_handle: PaneFocusHandle, _ctx: &mut ViewContext<Self>) {
