@@ -3,6 +3,7 @@ use pathfinder_geometry::vector::Vector2F;
 use settings::Setting;
 use warp_core::ui::appearance::Appearance;
 use warp_core::ui::Icon;
+use warp_i18n::tr;
 use warpui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Empty, Expanded, Flex, Hoverable, MainAxisSize,
     MouseStateHandle, ParentElement, SavePosition, Shrinkable, Text,
@@ -316,7 +317,7 @@ impl View for AgentViewEntryBlock {
                     Text::new(
                         conversation
                             .title()
-                            .unwrap_or("Untitled conversation".to_string()),
+                            .unwrap_or_else(|| tr!("conversation.untitled")),
                         appearance.ui_font_family(),
                         appearance.monospace_font_size(),
                     )

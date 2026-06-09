@@ -4,6 +4,7 @@ use std::time::Duration;
 
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
 use markdown_parser::FormattedTextFragment;
+use warp_i18n::tr;
 use warpui::keymap::Keystroke;
 use warpui::r#async::{SpawnedFutureHandle, Timer};
 use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
@@ -87,28 +88,28 @@ pub enum AgentTipKind {
 static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
     vec![
         AgentTip {
-            description: "`/` to open the slash-command menu and access quick agent actions.".to_string(),
+            description: tr!("agent_tip.slash_menu"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/slash-commands".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
         },
         AgentTip {
-            description: "<keybinding> to toggle natural language detection and switch between agent and terminal input.".to_string(),
+            description: tr!("agent_tip.toggle_natural_language_detection"),
             link: Some("https://docs.warp.dev/terminal/input/universal-input#input-modes".to_string()),
             binding_name: Some(SET_INPUT_MODE_AGENT_ACTION_NAME),
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "`/plan` <prompt> to create a plan for the agent before executing.".to_string(),
+            description: tr!("agent_tip.plan_before_executing"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/planning".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
         },
         AgentTip {
-            description: "<keybinding> to open the Command Palette and access Warp actions and shortcuts.".to_string(),
+            description: tr!("agent_tip.open_command_palette"),
             link: Some("https://docs.warp.dev/terminal/command-palette".to_string()),
             binding_name: Some(TOGGLE_COMMAND_PALETTE_KEYBINDING_NAME),
             action: Some(WorkspaceAction::OpenPalette {
@@ -119,224 +120,224 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "Store reusable workflows, notebooks, and prompts in your".to_string(),
+            description: tr!("agent_tip.store_reusable_workflows"),
             link: Some("https://docs.warp.dev/knowledge-and-collaboration/warp-drive".to_string()),
             binding_name: None,
             action: Some(WorkspaceAction::OpenWarpDrive),
             kind: AgentTipKind::WarpDrive,
         },
         AgentTip {
-            description: "Enter a new prompt to redirect the agent while it's running.".to_string(),
+            description: tr!("agent_tip.redirect_running_agent"),
             link: None,
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "`@` to add context from files, blocks, or Warp Drive objects to your prompt.".to_string(),
+            description: tr!("agent_tip.add_context_with_at"),
             link: Some("https://docs.warp.dev/agent-platform/local-agents/agent-context/using-to-add-context".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
-            description: "<keybinding> to attach the prior command output as agent context.".to_string(),
+            description: tr!("agent_tip.attach_prior_command_output"),
             link: Some("https://docs.warp.dev/agent-platform/local-agents/agent-context/blocks-as-context#attaching-blocks-as-context".to_string()),
             binding_name: Some(SELECT_PREVIOUS_BLOCK_ACTION_NAME),
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
-            description: "`/init` to index the repo so the agent can understand your codebase.".to_string(),
+            description: tr!("agent_tip.index_repo"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/codebase-context".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::CodebaseContext,
         },
         AgentTip {
-            description: "Add agent profiles to customize permissions and models per session.".to_string(),
+            description: tr!("agent_tip.add_agent_profiles"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/agent-profiles-permissions".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "Right-click a block to fork the conversation from that point.".to_string(),
+            description: tr!("agent_tip.fork_from_block"),
             link: Some("https://docs.warp.dev/agent-platform/local-agents/interacting-with-agents/conversation-forking".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "Right-click a block to copy a conversation's output.".to_string(),
+            description: tr!("agent_tip.copy_conversation_output"),
             link: Some("https://docs.warp.dev/terminal/blocks/block-actions#copy-input-output-of-block".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "Drag an image into the pane to attach it as agent context.".to_string(),
+            description: tr!("agent_tip.drag_image_context"),
             link: Some("https://docs.warp.dev/agent-platform/local-agents/agent-context/images-as-context".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
-            description: "Prompt the agent to control interactive tools like node, python, postgres, gdb, or vim.".to_string(),
+            description: tr!("agent_tip.control_interactive_tools"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/full-terminal-use".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "<keybinding> to open the code review panel and review the agent's changes.".to_string(),
+            description: tr!("agent_tip.open_code_review_panel"),
             link: Some("https://docs.warp.dev/code/code-review".to_string()),
             binding_name: Some(TOGGLE_RIGHT_PANEL_BINDING_NAME),
             action: None,
             kind: AgentTipKind::Code,
         },
         AgentTip {
-            description: "`/add-mcp` to add an MCP server to your workspace.".to_string(),
+            description: tr!("agent_tip.add_mcp_server"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/mcp".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Mcp,
         },
         AgentTip {
-            description: "`/open-mcp-servers` to view and share MCP servers with your team.".to_string(),
+            description: tr!("agent_tip.open_mcp_servers"),
             link: None,
             binding_name: None,
             action: None,
             kind: AgentTipKind::Mcp,
         },
         AgentTip {
-            description: "`/create-environment` to turn a repo into a remote docker environment an agent can run in.".to_string(),
+            description: tr!("agent_tip.create_environment"),
             link: Some("https://docs.warp.dev/reference/cli/integration-setup".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "`/add-prompt` to create a reusable prompt for repeatable workflows.".to_string(),
+            description: tr!("agent_tip.add_prompt"),
             link: None,
             binding_name: None,
             action: None,
             kind: AgentTipKind::WarpDrive,
         },
         AgentTip {
-            description: "`/add-rule` to create a global agent rule.".to_string(),
+            description: tr!("agent_tip.add_rule"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/rules".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
-            description: "`/fork` to create a fresh copy of the current conversation, optionally with a new prompt.".to_string(),
+            description: tr!("agent_tip.fork_conversation"),
             link: Some("https://docs.warp.dev/agent-platform/local-agents/interacting-with-agents/conversation-forking".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
         },
         AgentTip {
-            description: "`/open-code-review` to open the code review panel and inspect agent-generated diffs.".to_string(),
+            description: tr!("agent_tip.open_code_review_command"),
             link: None,
             binding_name: None,
             action: Some(WorkspaceAction::ToggleRightPanel),
             kind: AgentTipKind::Code,
         },
         AgentTip {
-            description: "`/new` to start a new agent conversation with clean context.".to_string(),
+            description: tr!("agent_tip.new_conversation_clean_context"),
             link: Some("https://docs.warp.dev/agent-platform/local-agents/interacting-with-agents".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
         },
         AgentTip {
-            description: "`/compact` to summarize the current conversation and free up space in the context window.".to_string(),
+            description: tr!("agent_tip.compact_conversation"),
             link: None,
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
         },
         AgentTip {
-            description: "`/usage` to show your current AI credits usage.".to_string(),
+            description: tr!("agent_tip.show_ai_credits_usage"),
             link: None,
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "Use the `oz` command to run an Oz agent in headless mode, useful for remote machines.".to_string(),
+            description: tr!("agent_tip.use_oz_headless"),
             link: Some("https://docs.warp.dev/reference/cli".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "Right-click selected text to attach it as agent context.".to_string(),
+            description: tr!("agent_tip.attach_selected_text"),
             link: Some("https://docs.warp.dev/agent-platform/local-agents/agent-context/blocks-as-context#attaching-blocks-as-context".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
-            description: "Use `AGENTS.md` or `CLAUDE.md` to apply project-scoped rules.".to_string(),
+            description: tr!("agent_tip.project_scoped_rules"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/rules#project-rules-1".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
-            description: "Paste a URL to attach that webpage as context for the agent.".to_string(),
+            description: tr!("agent_tip.paste_url_context"),
             link: Some("https://docs.warp.dev/agent-platform/local-agents/agent-context/urls-as-context".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
-            description: "Warpify a remote SSH session to enable Oz inside that environment.".to_string(),
+            description: tr!("agent_tip.warpify_remote_ssh"),
             link: Some("https://docs.warp.dev/terminal/warpify".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "Switch agent profiles to quickly change models and agent permissions.".to_string(),
+            description: tr!("agent_tip.switch_agent_profiles"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/agent-profiles-permissions".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "`/init` to generate a `WARP.md` file and define project rules for the agent.".to_string(),
+            description: tr!("agent_tip.init_warp_md"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/rules".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
         },
         AgentTip {
-            description: "<keybinding> to auto-approve the agent's commands and diffs for the rest of the session.".to_string(),
+            description: tr!("agent_tip.auto_approve_session"),
             link: Some("https://docs.warp.dev/agent-platform/capabilities/full-terminal-use#session-level-approvals".to_string()),
             binding_name: Some(TOGGLE_AUTOEXECUTE_MODE_KEYBINDING),
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "Type `&` or use the handoff chip to move a local conversation to the cloud.".to_string(),
+            description: tr!("agent_tip.handoff_to_cloud"),
             link: None,
             binding_name: None,
             action: None,
             kind: AgentTipKind::Handoff,
         },
         AgentTip {
-            description: "Enable desktop notifications to get an alert when an agent needs your attention.".to_string(),
+            description: tr!("agent_tip.enable_desktop_notifications"),
             link: Some("https://docs.warp.dev/agent-platform/cloud-agents/managing-cloud-agents#in-app-agent-notifications".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "<keybinding> to cancel the current agent task.".to_string(),
+            description: tr!("agent_tip.cancel_current_task"),
             link: None,
             binding_name: Some(CANCEL_COMMAND_KEYBINDING),
             action: None,
@@ -383,7 +384,7 @@ impl AITip for AgentTip {
     }
 
     fn to_formatted_text(&self, app: &AppContext) -> Vec<FormattedTextFragment> {
-        let mut text = format!("Tip: {}", self.description);
+        let mut text = format!("{}{}", tr!("agent_tip.prefix"), self.description);
 
         // Replace <keybinding> with the actual keybinding string
         if let Some(keystroke) = self.keystroke(app) {
@@ -455,8 +456,7 @@ pub fn get_agent_tips(ctx: &AppContext) -> Vec<AgentTip> {
         && AISettings::as_ref(ctx).is_voice_input_enabled(ctx)
     {
         tips.push(AgentTip {
-            description: "Hold <keybinding> to speak your prompt directly to the agent."
-                .to_string(),
+            description: tr!("agent_tip.voice_input"),
             link: Some(
                 "https://docs.warp.dev/agent-platform/local-agents/interacting-with-agents/voice"
                     .to_string(),

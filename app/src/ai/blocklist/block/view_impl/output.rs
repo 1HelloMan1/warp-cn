@@ -1,6 +1,7 @@
 //! Renders the AI output portion of the AI block.
 //!
 //! This includes text, code snippets, suggested commands, and interactive inline action UX.
+use std::borrow::Cow;
 use std::cell::OnceCell;
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -22,6 +23,7 @@ use pathfinder_geometry::vector::vec2f;
 use ui_components::{button, Component as _, Options as _};
 use warp_core::channel::ChannelState;
 use warp_core::ui::theme::color::internal_colors;
+use warp_i18n::tr;
 #[allow(unused_imports)]
 use warp_util::path::{common_path, CleanPathResult};
 use warpui::elements::new_scrollable::SingleAxisConfig;
@@ -122,8 +124,6 @@ use crate::view_components::compactible_action_button::{
 };
 use crate::workspace::WorkspaceAction;
 use crate::{AIAgentTodoList, FeatureFlag};
-
-const BLOCKED_ACTION_MESSAGE_FOR_UPLOADING_ARTIFACT: &str = "Grant access to upload this artifact?";
 
 /// Data required to render the AI block output component.
 #[derive(Copy, Clone)]
@@ -843,7 +843,7 @@ pub(super) fn render(props: Props, app: &AppContext) -> Box<dyn Element> {
                             SummarizationType::ConversationSummary
                         ) && !are_all_text_sections_empty(&text.sections) =>
                         {
-                            let header_text = "Conversation summarized".to_string();
+                            let header_text = tr!("agent.conversation_summarized");
                             if let Some(element) = render_collapsible_block(
                                 output_message,
                                 header_text,
@@ -1158,12 +1158,9 @@ pub(super) fn render(props: Props, app: &AppContext) -> Box<dyn Element> {
                 && !error.is_invalid_api_key()
             {
                 output_items.add_child(
-                    render_informational_footer(
-                        app,
-                        "This response won't count towards your usage.".to_string(),
-                    )
-                    .with_agent_output_item_spacing(app)
-                    .finish(),
+                    render_informational_footer(app, tr!("agent.response_wont_count_usage"))
+                        .with_agent_output_item_spacing(app)
+                        .finish(),
                 );
 
                 output_items.add_child(
@@ -1313,10 +1310,12 @@ fn render_search_codebase(
                                     .codebase_search_speedbump_option_handles
                                     .clone(),
                                 vec![
-                                    RadioButtonItem::text(
-                                        "Always allow file access for coding tasks",
-                                    ),
-                                    RadioButtonItem::text("Always allow file access for this repo"),
+                                    RadioButtonItem::text(tr!(
+                                        "agent.always_allow_file_access_coding_tasks"
+                                    )),
+                                    RadioButtonItem::text(tr!(
+                                        "agent.always_allow_file_access_this_repo"
+                                    )),
                                 ],
                                 props
                                     .state_handles
@@ -1358,7 +1357,7 @@ fn render_search_codebase(
                                 appearance
                                     .ui_builder()
                                     .link(
-                                        "Manage AI Autonomy permissions".into(),
+                                        tr!("agent.manage_ai_autonomy_permissions"),
                                         None,
                                         Some(Box::new(move |ctx| {
                                             ctx.dispatch_typed_action(
@@ -1820,7 +1819,7 @@ fn render_read_files(
             *shown.lock() = true;
             renderable_action =
                 renderable_action.with_footer(render_autonomy_checkbox_setting_speedbump_footer(
-                    "Always allow file access for coding tasks",
+                    tr!("agent.always_allow_file_access_coding_tasks"),
                     *checked,
                     AIBlockAction::ToggleAutoreadFilesSpeedbumpCheckbox,
                     props
@@ -2069,7 +2068,7 @@ fn render_stopped_output(props: Props, app: &AppContext) -> Box<dyn Element> {
         .with_custom_label(button_content)
         .with_tooltip(move || {
             ui_builder
-                .tool_tip("Resume conversation".to_string())
+                .tool_tip(tr!("conversation.resume"))
                 .build()
                 .finish()
         })
@@ -2118,11 +2117,12 @@ fn render_requested_edits_output_message(
         .is_some_and(|status| status.is_failed())
         && !is_passive_code_gen_block
     {
+        let fallback_title = tr!("agent.could_not_apply_changes_to_file");
         let title = requested_edit
             .view
             .as_ref(app)
             .title()
-            .unwrap_or("Could not apply changes to file.");
+            .unwrap_or(fallback_title.as_str());
         RenderableAction::new(title, app)
             .with_icon(inline_action_icons::cancelled_icon(appearance).finish())
             .render(app)
@@ -2131,7 +2131,7 @@ fn render_requested_edits_output_message(
         match requested_edit.view.as_ref(app).display_mode() {
             DisplayMode::FullPane => Align::new(
                 Text::new_inline(
-                    "This suggestion is being edited in another tab.",
+                    tr!("agent.suggestion_edited_in_another_tab"),
                     appearance.ui_font_family(),
                     appearance.monospace_font_size(),
                 )
@@ -2241,11 +2241,11 @@ fn render_suggest_new_conversation(
         };
         let (label, status_icon) = match result {
             SuggestNewConversationResult::Accepted { .. } => (
-                "New conversation started",
+                tr!("conversation.new_started"),
                 inline_action_icons::green_check_icon(appearance).finish(),
             ),
             SuggestNewConversationResult::Rejected => (
-                "Continuing current conversation",
+                tr!("conversation.continuing_current"),
                 warpui::elements::Icon::new(
                     Icon::FlipForward.into(),
                     internal_colors::neutral_6(theme),
@@ -2253,7 +2253,7 @@ fn render_suggest_new_conversation(
                 .finish(),
             ),
             SuggestNewConversationResult::Cancelled => (
-                "New conversation suggestion cancelled",
+                tr!("conversation.new_suggestion_cancelled"),
                 inline_action_icons::cancelled_icon(appearance).finish(),
             ),
         };
@@ -2275,7 +2275,7 @@ fn render_suggest_new_conversation(
     }
 
     if props.shared_session_status.is_viewer() {
-        let header_element = HeaderConfig::new("Start a new conversation", app)
+        let header_element = HeaderConfig::new(tr!("agent.start_new_conversation_title"), app)
             .with_icon(gray_stop_icon(appearance))
             .render(app);
 
@@ -2290,8 +2290,7 @@ fn render_suggest_new_conversation(
 
     let mut content = Flex::column().with_cross_axis_alignment(CrossAxisAlignment::Stretch);
 
-    let new_conversation_header_text =
-        "It seems like the topic changed. Would you like to make a new conversation?";
+    let new_conversation_header_text = tr!("conversation.topic_changed_new_question");
     let new_conversation_header_element = HeaderConfig::new(new_conversation_header_text, app)
         .with_icon(yellow_stop_icon(appearance))
         .with_corner_radius_override(CornerRadius::with_top(Radius::Pixels(8.)))
@@ -2337,8 +2336,9 @@ fn create_formatted_text_for_grep(
         .as_ref()
         .is_some_and(|status| status.is_queued());
 
+    let current_directory = tr!("agent.current_directory");
     let display_path = if path == "." {
-        "the current directory"
+        current_directory.as_str()
     } else {
         path
     };
@@ -2349,19 +2349,19 @@ fn create_formatted_text_for_grep(
             .expect("Queries slice should have an element");
         let mut fragments = if is_cancelled || is_queued {
             vec![
-                FormattedTextFragment::plain_text("Grep for "),
+                FormattedTextFragment::plain_text(tr!("agent.grep_for_prefix")),
                 FormattedTextFragment::inline_code(query),
             ]
         } else {
             vec![
-                FormattedTextFragment::plain_text("Grepping for "),
+                FormattedTextFragment::plain_text(tr!("agent.grepping_for_prefix")),
                 FormattedTextFragment::inline_code(query),
             ]
         };
         fragments.push(if is_cancelled {
-            FormattedTextFragment::plain_text(format!(" in {display_path} cancelled"))
+            FormattedTextFragment::plain_text(tr!("agent.in_path_cancelled", path = display_path))
         } else {
-            FormattedTextFragment::plain_text(format!(" in {display_path}"))
+            FormattedTextFragment::plain_text(tr!("agent.in_path", path = display_path))
         });
         FormattedText::new([FormattedTextLine::Line(fragments)])
     } else {
@@ -2369,18 +2369,21 @@ fn create_formatted_text_for_grep(
 
         if is_cancelled {
             lines.push(FormattedTextLine::Line(vec![
-                FormattedTextFragment::plain_text(format!(
-                    "Cancelled grep for the following patterns in {display_path}"
+                FormattedTextFragment::plain_text(tr!(
+                    "agent.cancelled_grep_patterns_in_path",
+                    path = display_path
                 )),
             ]));
         } else {
             lines.push(FormattedTextLine::Line(vec![if is_queued {
-                FormattedTextFragment::plain_text(format!(
-                    "Grep for the following patterns in {display_path}"
+                FormattedTextFragment::plain_text(tr!(
+                    "agent.grep_patterns_in_path",
+                    path = display_path
                 ))
             } else {
-                FormattedTextFragment::plain_text(format!(
-                    "Grepping for the following patterns in {display_path}"
+                FormattedTextFragment::plain_text(tr!(
+                    "agent.grepping_patterns_in_path",
+                    path = display_path
                 ))
             }]));
         }
@@ -2437,7 +2440,8 @@ fn create_formatted_text_for_file_glob(
         .as_ref()
         .is_some_and(|status| status.is_queued());
 
-    let path = path.unwrap_or("the current directory");
+    let current_directory = tr!("agent.current_directory");
+    let path = path.unwrap_or(current_directory.as_str());
 
     let formatted_text = if patterns.len() == 1 {
         let pattern = patterns
@@ -2446,19 +2450,19 @@ fn create_formatted_text_for_file_glob(
 
         let mut fragments = if is_cancelled || is_queued {
             vec![
-                FormattedTextFragment::plain_text("Search for files that match "),
+                FormattedTextFragment::plain_text(tr!("agent.search_files_that_match_prefix")),
                 FormattedTextFragment::inline_code(pattern),
             ]
         } else {
             vec![
-                FormattedTextFragment::plain_text("Finding files that match "),
+                FormattedTextFragment::plain_text(tr!("agent.finding_files_that_match_prefix")),
                 FormattedTextFragment::inline_code(pattern),
             ]
         };
         fragments.push(if is_cancelled {
-            FormattedTextFragment::plain_text(format!(" in {path} cancelled"))
+            FormattedTextFragment::plain_text(tr!("agent.in_path_cancelled", path = path))
         } else {
-            FormattedTextFragment::plain_text(format!(" in {path}"))
+            FormattedTextFragment::plain_text(tr!("agent.in_path", path = path))
         });
         FormattedText::new([FormattedTextLine::Line(fragments)])
     } else {
@@ -2466,18 +2470,21 @@ fn create_formatted_text_for_file_glob(
 
         if is_cancelled {
             lines.push(FormattedTextLine::Line(vec![
-                FormattedTextFragment::plain_text(format!(
-                    "Cancelled search for files that match the following patterns in {path}"
+                FormattedTextFragment::plain_text(tr!(
+                    "agent.cancelled_file_search_patterns_in_path",
+                    path = path
                 )),
             ]));
         } else {
             lines.push(FormattedTextLine::Line(vec![if is_queued {
-                FormattedTextFragment::plain_text(format!(
-                    "Find files that match the following patterns in {path}"
+                FormattedTextFragment::plain_text(tr!(
+                    "agent.file_search_patterns_in_path",
+                    path = path
                 ))
             } else {
-                FormattedTextFragment::plain_text(format!(
-                    "Finding files that match the following patterns in {path}"
+                FormattedTextFragment::plain_text(tr!(
+                    "agent.finding_file_search_patterns_in_path",
+                    path = path
                 ))
             }]));
         }
@@ -2566,7 +2573,7 @@ fn render_file_retrieval_tool(
         } if show_for_action_id == action_id => {
             *shown.lock() = true;
             config = config.with_footer(render_autonomy_checkbox_setting_speedbump_footer(
-                "Always allow file access for coding tasks",
+                tr!("agent.always_allow_file_access_coding_tasks"),
                 *checked,
                 AIBlockAction::ToggleAutoreadFilesSpeedbumpCheckbox,
                 props
@@ -2738,7 +2745,7 @@ fn render_upload_artifact(
         renderable_action = renderable_action
             .with_header(blocked_action_header(
                 action_id.clone(),
-                BLOCKED_ACTION_MESSAGE_FOR_UPLOADING_ARTIFACT,
+                tr!("agent.grant_access_upload_artifact"),
                 buttons.run_button.clone(),
                 buttons.cancel_button.clone(),
                 props.action_model,
@@ -2795,7 +2802,7 @@ fn render_use_computer(
             btn.render(
                 appearance,
                 button::Params {
-                    content: button::Content::Label("View screenshot".into()),
+                    content: button::Content::Label(tr!("agent.view_screenshot").into()),
                     theme: &button::themes::Secondary,
                     options: button::Options {
                         size: button::Size::Small,
@@ -2838,7 +2845,7 @@ fn render_request_computer_use(
         renderable_action = renderable_action
             .with_header(blocked_action_header(
                 action_id.clone(),
-                "OK if I use computer control for this task?",
+                tr!("agent.ok_use_computer_control"),
                 buttons.run_button.clone(),
                 buttons.cancel_button.clone(),
                 props.action_model,
@@ -2884,7 +2891,7 @@ fn render_references_footer(
     )?;
 
     let title = Text::new_inline(
-        "References",
+        tr!("agent.references"),
         appearance.ui_font_family(),
         appearance.monospace_font_size(),
     )
@@ -2969,7 +2976,7 @@ fn render_suggested_rules_and_prompts_footer(
     let theme = appearance.theme();
     let title_row_color = theme.sub_text_color(theme.background());
     let title_text = Text::new_inline(
-        "Suggestions:",
+        tr!("agent.suggestions"),
         appearance.ui_font_family(),
         appearance.monospace_font_size(),
     )
@@ -3074,7 +3081,7 @@ fn render_response_footer(props: Props, app: &AppContext) -> Option<Box<dyn Elem
         )
         .with_tooltip(move || {
             ui_builder
-                .tool_tip("Good response".to_string())
+                .tool_tip(tr!("agent.good_response"))
                 .build()
                 .finish()
         })
@@ -3095,7 +3102,7 @@ fn render_response_footer(props: Props, app: &AppContext) -> Option<Box<dyn Elem
         .with_tooltip(move || {
             ui_builder
                 .clone()
-                .tool_tip("Bad response".to_string())
+                .tool_tip(tr!("agent.bad_response"))
                 .build()
                 .finish()
         })
@@ -3167,7 +3174,7 @@ fn render_response_footer(props: Props, app: &AppContext) -> Option<Box<dyn Elem
         )
         .with_tooltip(move || {
             ui_builder
-                .tool_tip("Continue conversation".to_string())
+                .tool_tip(tr!("conversation.continue"))
                 .build()
                 .finish()
         })
@@ -3191,7 +3198,7 @@ fn render_response_footer(props: Props, app: &AppContext) -> Option<Box<dyn Elem
         )
         .with_tooltip(move || {
             ui_builder
-                .tool_tip("Fork conversation".to_string())
+                .tool_tip(tr!("agent.fork_conversation"))
                 .build()
                 .finish()
         })
@@ -3367,7 +3374,7 @@ fn render_usage_button(props: Props, app: &AppContext) -> Box<dyn Element> {
                 // Show tooltip on hover or while clicked
                 let mut stack = Stack::new().with_child(content.finish());
                 let tooltip = ui_builder
-                    .tool_tip("Show credit usage details".to_string())
+                    .tool_tip(tr!("agent.show_credit_usage_details"))
                     .build()
                     .finish();
                 stack.add_positioned_overlay_child(
@@ -3442,7 +3449,7 @@ pub fn action_icon<V: View>(
 
 pub(super) fn blocked_action_header<V: View>(
     action_id: AIAgentActionId,
-    text: &str,
+    text: impl Into<Cow<'static, str>>,
     accept_button: CompactibleActionButton,
     cancel_button: CompactibleActionButton,
     action_model: &ModelHandle<BlocklistAIActionModel>,
@@ -3453,7 +3460,7 @@ pub(super) fn blocked_action_header<V: View>(
         Rc::new(cancel_button.clone()),
         Rc::new(accept_button.clone()),
     ];
-    HeaderConfig::new(text.to_owned(), app)
+    HeaderConfig::new(text, app)
         .with_icon(action_icon(&action_id, action_model, block_model, app))
         .with_interaction_mode(InteractionMode::ActionButtons {
             action_buttons,

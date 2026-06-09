@@ -4,6 +4,7 @@ use warp_core::ui::color::coloru_with_opacity;
 use warp_core::ui::external_product_icon::ExternalProductIcon;
 use warp_core::ui::icons::Icon;
 use warp_core::ui::theme::color::internal_colors;
+use warp_i18n::tr;
 use warpui::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Flex,
     Hoverable, MainAxisAlignment, MouseStateHandle, Padding, ParentElement, Radius, Shrinkable,
@@ -81,13 +82,16 @@ impl UpdateModalBody {
 
     fn render_title(&self, appearance: &Appearance) -> Box<dyn Element> {
         let theme = appearance.theme();
-        let name = self.server_name.as_deref().unwrap_or("Server");
+        let name = self
+            .server_name
+            .clone()
+            .unwrap_or_else(|| tr!("mcp.no_server_selected"));
 
         // Renders MCP avatar icon
-        let avatar_content = if let Some(icon) = ExternalProductIcon::from_string(name) {
+        let avatar_content = if let Some(icon) = ExternalProductIcon::from_string(&name) {
             AvatarContent::ExternalProductIcon(icon)
         } else {
-            AvatarContent::DisplayName(name.to_string())
+            AvatarContent::DisplayName(name.clone())
         };
         let avatar = Avatar::new(
             avatar_content,
@@ -111,7 +115,7 @@ impl UpdateModalBody {
 
         // Renders MCP title text
         let title = Text::new(
-            format!("Update {name}"),
+            tr!("mcp.update_named", name = name),
             appearance.ui_font_family(),
             appearance.header_font_size(),
         )
@@ -178,10 +182,8 @@ impl UpdateModalBody {
 
     fn render_description(&self, appearance: &Appearance) -> Box<dyn Element> {
         // Modal appears only when multiple updates are available
-        let description = format!(
-            "This server has {} updates available, which would you like to proceed with?",
-            self.update_options.len()
-        );
+        let count = self.update_options.len().to_string();
+        let description = tr!("mcp.update_options_description", count = count);
 
         Text::new(
             description,
@@ -215,9 +217,9 @@ impl UpdateModalBody {
                 ..
             } => {
                 let publisher_string = match publisher {
-                    Author::CurrentUser => "another device",
-                    Author::OtherUser { name } => name,
-                    Author::Unknown => "a team member",
+                    Author::CurrentUser => tr!("mcp.another_device"),
+                    Author::OtherUser { name } => name.clone(),
+                    Author::Unknown => tr!("mcp.a_team_member"),
                 };
                 let datetime = Local
                     .timestamp_opt(*new_version_ts, 0)
@@ -225,15 +227,15 @@ impl UpdateModalBody {
                     .unwrap_or_else(Local::now);
                 let formatted_time = format_approx_duration_from_now(datetime);
                 (
-                    format!("Update from {publisher_string}"),
+                    tr!("mcp.update_from_publisher", publisher = publisher_string),
                     formatted_time.to_string(),
                 )
             }
             MCPServerUpdate::Gallery {
                 name, new_version, ..
             } => (
-                format!("Update from {name}"),
-                format!("Version {new_version}"),
+                tr!("mcp.update_from_name", name = name),
+                tr!("mcp.version", version = new_version.to_string()),
             ),
         };
 
@@ -301,7 +303,7 @@ impl UpdateModalBody {
         let cancel_button = appearance
             .ui_builder()
             .button(ButtonVariant::Text, self.cancel_mouse_state.clone())
-            .with_text_label("Cancel".into())
+            .with_text_label(tr!("common.cancel"))
             .with_style(UiComponentStyles {
                 font_weight: Some(Weight::Bold),
                 font_color: Some(theme.active_ui_text_color().into()),
@@ -339,7 +341,7 @@ impl UpdateModalBody {
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
             .with_child(
                 Text::new_inline(
-                    "Update",
+                    tr!("common.update"),
                     appearance.ui_font_family(),
                     appearance.ui_font_size(),
                 )
@@ -425,7 +427,7 @@ impl View for UpdateModalBody {
         // Add update options
         if self.update_options.is_empty() {
             let no_updates_text = Text::new(
-                "No updates available",
+                tr!("mcp.no_updates_available"),
                 appearance.ui_font_family(),
                 appearance.ui_font_size(),
             )

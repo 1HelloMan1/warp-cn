@@ -8,6 +8,7 @@ use serde::{de, Deserialize, Serialize};
 use warp_core::features::FeatureFlag;
 use warp_core::ui::icons::Icon;
 use warp_core::user_preferences::GetUserPreferences;
+use warp_i18n::tr;
 use warpui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
 
 use super::execution_profiles::profiles::AIExecutionProfilesModel;
@@ -1321,7 +1322,10 @@ fn custom_llm_info_from(endpoint: &CustomEndpoint, model: &CustomEndpointModel) 
             request_multiplier: 1,
             credit_multiplier: None,
         },
-        description: Some(format!("Custom · {}", endpoint.name)),
+        description: Some(tr!(
+            "inference.custom_endpoint_description",
+            name = endpoint.name
+        )),
         disable_reason: None,
         vision_supported: true,
         spec: None,

@@ -1,6 +1,7 @@
 use std::ops::Sub;
 
 use chrono::{DateTime, Duration, Local, Utc};
+use warp_i18n::{tr, tr_or};
 
 // Some conversion ratios for time units.
 const SEC_TO_MS: f64 = 1000.;
@@ -77,44 +78,53 @@ pub fn human_readable_approx_duration(duration: Duration, sentence_case: bool) -
     let ms = duration.num_milliseconds() as f64;
     let years = ms / YEAR_TO_MS;
     if years >= 1. {
-        return truncated_quantity_with_unit(years, "year");
+        return truncated_quantity_with_unit(years, "year", "time.year_ago", "time.years_ago");
     }
     let months = ms / MONTH_TO_MS;
     if months >= 1. {
-        return truncated_quantity_with_unit(months, "month");
+        return truncated_quantity_with_unit(months, "month", "time.month_ago", "time.months_ago");
     }
     let weeks = ms / WEEK_TO_MS;
     if weeks >= 1. {
-        return truncated_quantity_with_unit(weeks, "week");
+        return truncated_quantity_with_unit(weeks, "week", "time.week_ago", "time.weeks_ago");
     }
     let days = ms / DAY_TO_MS;
     if days >= 1. {
-        return truncated_quantity_with_unit(days, "day");
+        return truncated_quantity_with_unit(days, "day", "time.day_ago", "time.days_ago");
     }
     let hours = ms / HOUR_TO_MS;
     if hours >= 1. {
-        return truncated_quantity_with_unit(hours, "hour");
+        return truncated_quantity_with_unit(hours, "hour", "time.hour_ago", "time.hours_ago");
     }
     // Minutes and seconds are both abbreviated, so skip pluralization.
     let minutes = ms / MIN_TO_MS;
     if minutes >= 1. {
-        return format!("{} min ago", minutes as i32);
+        let minutes = (minutes as i32).to_string();
+        return tr!("time.minutes_short_ago", count = minutes);
     }
     if sentence_case {
-        "Just now".to_owned()
+        tr_or!("time.just_now_sentence", "Just now")
     } else {
-        "just now".to_owned()
+        tr_or!("time.just_now", "just now")
     }
 }
 
 /// Provided a value and a unit, this will format the quantity as an integer number with the
 /// unit pluralized if the value is not 1.
-fn truncated_quantity_with_unit(num: f64, unit: &str) -> String {
+fn truncated_quantity_with_unit(
+    num: f64,
+    unit: &str,
+    singular_key: &str,
+    plural_key: &str,
+) -> String {
     let truncated_int = num as i32;
+    let count = truncated_int.to_string();
     if truncated_int == 1 {
-        format!("{truncated_int} {unit} ago")
+        let default = format!("{truncated_int} {unit} ago");
+        warp_i18n::t_with_args(singular_key, &[("count", &count)]).replace(singular_key, &default)
     } else {
-        format!("{truncated_int} {unit}s ago")
+        let default = format!("{truncated_int} {unit}s ago");
+        warp_i18n::t_with_args(plural_key, &[("count", &count)]).replace(plural_key, &default)
     }
 }
 
@@ -124,27 +134,27 @@ pub fn format_elapsed_since(created_at: instant::Instant) -> String {
     let secs = created_at.elapsed().as_secs();
 
     if secs < 60 {
-        "Just now".to_string()
+        tr_or!("time.just_now_sentence", "Just now")
     } else if secs < 3600 {
         let mins = secs / 60;
         if mins == 1 {
-            "1 minute ago".to_string()
+            tr!("time.minute_ago", count = "1")
         } else {
-            format!("{mins} minutes ago")
+            tr!("time.minutes_ago", count = mins.to_string())
         }
     } else if secs < 86400 {
         let hours = secs / 3600;
         if hours == 1 {
-            "1 hour ago".to_string()
+            tr!("time.hour_ago", count = "1")
         } else {
-            format!("{hours} hours ago")
+            tr!("time.hours_ago", count = hours.to_string())
         }
     } else {
         let days = secs / 86400;
         if days == 1 {
-            "1 day ago".to_string()
+            tr!("time.day_ago", count = "1")
         } else {
-            format!("{days} days ago")
+            tr!("time.days_ago", count = days.to_string())
         }
     }
 }

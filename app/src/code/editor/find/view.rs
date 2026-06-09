@@ -4,6 +4,7 @@
 use pathfinder_color::ColorU;
 use warp_editor::editor::NavigationKey;
 use warp_editor::search::{SearchEvent, Searcher};
+use warp_i18n::tr;
 pub use warpui::accessibility::{AccessibilityContent, WarpA11yRole};
 use warpui::elements::{
     Align, Border, ChildAnchor, Clipped, ConstrainedBox, Container, CornerRadius,
@@ -47,12 +48,6 @@ pub const FIND_EDITOR_BORDER_RADIUS: f32 = 6.;
 const FIND_EDITOR_BORDER_WIDTH: f32 = 1.;
 const FIND_EDITOR_FONT_SIZE: f32 = 12.;
 const FIND_EDITOR_ROW_SPACING: f32 = 4.;
-
-pub const REGEX_TOGGLE_TOOLTIP: &str = "Regex toggle";
-pub const CASE_SENSITIVE_TOOLTIP: &str = "Case sensitive search";
-pub const PRESERVE_CASE_TOOLTIP: &str = "Preserve case";
-pub const FIND_PLACEHOLDER_TEXT: &str = "Find";
-pub const REPLACE_PLACEHOLDER_TEXT: &str = "Replace";
 
 #[derive(Default)]
 struct ButtonMouseStates {
@@ -108,7 +103,7 @@ pub fn init(app: &mut AppContext) {
     app.register_editable_bindings([
         EditableBinding::new(
             "find:find_next_occurrence",
-            "Find the next occurrence of your search query",
+            tr!("find.find_next_occurrence_query"),
             FindAction::CmdG,
         )
         .with_context_predicate(id!("CodeEditorFind"))
@@ -118,7 +113,7 @@ pub fn init(app: &mut AppContext) {
         .with_linux_or_windows_key_binding("f3"),
         EditableBinding::new(
             "find:find_prev_occurrence",
-            "Find the previous occurrence of your search query",
+            tr!("find.find_previous_occurrence_query"),
             FindAction::CmdShiftG,
         )
         .with_context_predicate(id!("CodeEditorFind"))
@@ -142,7 +137,7 @@ impl CodeEditorFind {
                 },
                 ctx,
             );
-            editor.set_placeholder_text(FIND_PLACEHOLDER_TEXT, ctx);
+            editor.set_placeholder_text(&tr!("common.find"), ctx);
             editor
         });
 
@@ -159,7 +154,7 @@ impl CodeEditorFind {
                 },
                 ctx,
             );
-            replace_editor.set_placeholder_text(REPLACE_PLACEHOLDER_TEXT, ctx);
+            replace_editor.set_placeholder_text(&tr!("common.replace"), ctx);
             replace_editor
         });
 
@@ -174,7 +169,7 @@ impl CodeEditorFind {
         let editor_height = line_height + (2. * FIND_EDITOR_PADDING) + 5.;
 
         let select_all_button = ctx.add_typed_action_view(|_ctx| {
-            ActionButton::new("Select all", SecondaryTheme)
+            ActionButton::new(tr!("common.select_all"), SecondaryTheme)
                 .on_click(|ctx| {
                     ctx.dispatch_typed_action(FindAction::SelectAll);
                 })
@@ -184,7 +179,7 @@ impl CodeEditorFind {
         });
 
         let replace_all_button = ctx.add_typed_action_view(|ctx| {
-            let mut button = ActionButton::new("Replace all", SecondaryTheme)
+            let mut button = ActionButton::new(tr!("common.replace_all"), SecondaryTheme)
                 .on_click(|ctx| {
                     ctx.dispatch_typed_action(FindAction::ReplaceAll);
                 })
@@ -472,7 +467,7 @@ impl CodeEditorFind {
         mouse_state_handle: MouseStateHandle,
         on_click_action: FindAction,
         size: f32,
-        tooltip_text: Option<&str>,
+        tooltip_text: Option<String>,
         right_margin: f32,
     ) -> Box<dyn Element> {
         Hoverable::new(mouse_state_handle, |state| {
@@ -511,7 +506,7 @@ impl CodeEditorFind {
             if let (Some(tooltip_text), true) = (tooltip_text, state.is_hovered()) {
                 let tooltip = appearance
                     .ui_builder()
-                    .tool_tip(tooltip_text.to_string())
+                    .tool_tip(tooltip_text)
                     .build()
                     .finish();
 
@@ -744,7 +739,7 @@ impl CodeEditorFind {
             self.button_mouse_states.toggle_regex_search.clone(),
             FindAction::ToggleRegexSearch,
             editor_height,
-            Some(REGEX_TOGGLE_TOOLTIP),
+            Some(tr!("find.regex_toggle")),
             ICON_PADDING,
         );
         let case_sensitive_icon = Container::new(
@@ -756,7 +751,7 @@ impl CodeEditorFind {
                     self.button_mouse_states.toggle_case_sensitivity.clone(),
                     FindAction::ToggleCaseSensitivity,
                     editor_height,
-                    Some(CASE_SENSITIVE_TOOLTIP),
+                    Some(tr!("find.case_sensitive_search")),
                     ICON_PADDING,
                 ),
                 "case_sensitive_button",
@@ -857,7 +852,7 @@ impl CodeEditorFind {
             self.button_mouse_states.toggle_preserve_case.clone(),
             FindAction::TogglePreserveCase,
             editor_height,
-            Some(PRESERVE_CASE_TOOLTIP),
+            Some(tr!("find.preserve_case")),
             ICON_PADDING,
         );
         replace_editor_row.add_child(preserve_case_icon);

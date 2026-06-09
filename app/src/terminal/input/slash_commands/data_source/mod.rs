@@ -13,6 +13,7 @@ use warp_cli::agent::Harness;
 use warp_core::features::FeatureFlag;
 use warp_core::ui::appearance::Appearance;
 use warp_core::ui::Icon as WarpIcon;
+use warp_i18n::tr_or;
 use warpui::fonts::FamilyId;
 use warpui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 pub use zero_state::*;
@@ -615,7 +616,7 @@ impl InlineItem {
             action: AcceptSlashCommandOrSavedPrompt::SlashCommand { id: *command_id },
             icon_path: command.icon_path,
             name: command.name.to_owned(),
-            description: Some(command.description.to_owned()),
+            description: Some(localized_static_command_description(command)),
             font_family: appearance.monospace_font_family(),
             name_match_result: None,
             description_match_result: None,
@@ -696,6 +697,62 @@ impl InlineItem {
         self.compact_layout = compact;
         self
     }
+}
+
+fn localized_static_command_description(command: &StaticCommand) -> String {
+    let key = match command.name {
+        "/agent" => "slash_command.agent.description",
+        "/cloud-agent" => "slash_command.cloud_agent.description",
+        "/add-mcp" => "slash_command.add_mcp.description",
+        "/pr-comments" => "slash_command.pr_comments.description",
+        "/create-environment" => "slash_command.create_environment.description",
+        "/docker-sandbox" => "slash_command.docker_sandbox.description",
+        "/create-new-project" => "slash_command.create_new_project.description",
+        "/open-skill" => "slash_command.open_skill.description",
+        "/skills" => "slash_command.skills.description",
+        "/add-prompt" => "slash_command.add_prompt.description",
+        "/add-rule" => "slash_command.add_rule.description",
+        "/open-file" => "slash_command.open_file.description",
+        "/rename-tab" => "slash_command.rename_tab.description",
+        "/set-tab-color" => "slash_command.set_tab_color.description",
+        "/fork" => "slash_command.fork.description",
+        "/handoff" => "slash_command.handoff.description",
+        "/open-code-review" => "slash_command.open_code_review.description",
+        "/index" => "slash_command.index.description",
+        "/init" => "slash_command.init.description",
+        "/open-project-rules" => "slash_command.open_project_rules.description",
+        "/open-mcp-servers" => "slash_command.open_mcp_servers.description",
+        "/open-settings-file" => "slash_command.open_settings_file.description",
+        "/changelog" => "slash_command.changelog.description",
+        "/feedback" => "slash_command.feedback.description",
+        "/open-repo" => "slash_command.open_repo.description",
+        "/open-rules" => "slash_command.open_rules.description",
+        "/new" => "slash_command.new.description",
+        "/model" => "slash_command.model.description",
+        "/host" => "slash_command.host.description",
+        "/harness" => "slash_command.harness.description",
+        "/environment" => "slash_command.environment.description",
+        "/profile" => "slash_command.profile.description",
+        "/plan" => "slash_command.plan.description",
+        "/orchestrate" => "slash_command.orchestrate.description",
+        "/compact" => "slash_command.compact.description",
+        "/compact-and" => "slash_command.compact_and.description",
+        "/queue" => "slash_command.queue.description",
+        "/fork-and-compact" => "slash_command.fork_and_compact.description",
+        "/fork-from" => "slash_command.fork_from.description",
+        "/continue-locally" => "slash_command.continue_locally.description",
+        "/usage" => "slash_command.usage.description",
+        "/remote-control" => "slash_command.remote_control.description",
+        "/cost" => "slash_command.cost.description",
+        "/conversations" => "slash_command.conversations.description",
+        "/prompts" => "slash_command.prompts.description",
+        "/rewind" => "slash_command.rewind.description",
+        "/export-to-clipboard" => "slash_command.export_to_clipboard.description",
+        "/export-to-file" => "slash_command.export_to_file.description",
+        _ => return command.description.to_owned(),
+    };
+
+    tr_or!(key, command.description)
 }
 
 #[cfg(test)]

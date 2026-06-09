@@ -5,6 +5,7 @@ use async_channel::Sender;
 use pathfinder_geometry::vector::vec2f;
 use warp_editor::render::model::{AutoScrollMode, Decoration};
 use warp_editor::search::{SearchEvent, Searcher};
+use warp_i18n::tr;
 use warpui::accessibility::{AccessibilityContent, ActionAccessibilityContent, WarpA11yRole};
 use warpui::elements::{
     Border, ChildAnchor, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
@@ -27,10 +28,7 @@ use crate::appearance::Appearance;
 use crate::debounce::debounce;
 use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions, TextOptions};
 use crate::ui_components::icons::Icon;
-use crate::view_components::find::{
-    CASE_SENSITIVE_LABEL, CASE_SENSITIVE_TOOLTIP, FIND_BAR_WIDTH, REGEX_TOGGLE_LABEL,
-    REGEX_TOGGLE_TOOLTIP,
-};
+use crate::view_components::find::{CASE_SENSITIVE_LABEL, FIND_BAR_WIDTH, REGEX_TOGGLE_LABEL};
 
 /// View for the find bar within a notebook.
 pub struct FindBar {
@@ -187,7 +185,7 @@ impl FindBar {
         if searcher.has_query() {
             let match_count = searcher.match_count();
             let text = if match_count == 0 {
-                "No matches".to_string()
+                tr!("find.no_matches")
             } else {
                 let mut text = String::new();
                 match searcher.selected_match() {
@@ -285,7 +283,7 @@ impl FindBar {
     fn render_toggle_button(
         &self,
         text: &str,
-        tooltip: &str,
+        tooltip: String,
         action: FindBarAction,
         toggled_on: bool,
         mouse_state: MouseStateHandle,
@@ -304,13 +302,7 @@ impl FindBar {
                 border_color: Some(appearance.theme().accent().into()),
                 ..Default::default()
             })
-            .with_tooltip(
-                appearance
-                    .ui_builder()
-                    .tool_tip(tooltip.to_string())
-                    .build()
-                    .finish(),
-            )
+            .with_tooltip(appearance.ui_builder().tool_tip(tooltip).build().finish())
             .build()
             .on_click(move |ctx, _, _| ctx.dispatch_typed_action(action))
             .with_cursor(Cursor::PointingHand)
@@ -411,7 +403,7 @@ impl View for FindBar {
                 ),
                 self.render_toggle_button(
                     REGEX_TOGGLE_LABEL,
-                    REGEX_TOGGLE_TOOLTIP,
+                    tr!("find.regex_toggle"),
                     FindBarAction::ToggleRegex,
                     searcher.is_regex(),
                     self.button_handles.regex_toggle.clone(),
@@ -420,7 +412,7 @@ impl View for FindBar {
                 ),
                 self.render_toggle_button(
                     CASE_SENSITIVE_LABEL,
-                    CASE_SENSITIVE_TOOLTIP,
+                    tr!("find.case_sensitive_search"),
                     FindBarAction::ToggleCaseSensitive,
                     searcher.is_case_sensitive(),
                     self.button_handles.case_sensitive_toggle.clone(),
@@ -535,21 +527,21 @@ impl TypedActionView for FindBar {
         let text = match action {
             FindBarAction::ToggleRegex => {
                 if self.searcher.as_ref(ctx).is_regex() {
-                    "Enable regex search"
+                    tr!("find.enable_regex_search")
                 } else {
-                    "Disable regex search"
+                    tr!("find.disable_regex_search")
                 }
             }
             FindBarAction::ToggleCaseSensitive => {
                 if self.searcher.as_ref(ctx).is_case_sensitive() {
-                    "Enable case-sensitive search"
+                    tr!("find.enable_case_sensitive_search")
                 } else {
-                    "Disable case-sensitive search"
+                    tr!("find.disable_case_sensitive_search")
                 }
             }
-            FindBarAction::FocusNextMatch => "Focus next match",
-            FindBarAction::FocusPreviousMatch => "Focus previous match",
-            FindBarAction::Close => "Close find bar",
+            FindBarAction::FocusNextMatch => tr!("find.focus_next_match"),
+            FindBarAction::FocusPreviousMatch => tr!("find.focus_previous_match"),
+            FindBarAction::Close => tr!("find.close_find_bar"),
         };
         Some(AccessibilityContent::new_without_help(
             text,

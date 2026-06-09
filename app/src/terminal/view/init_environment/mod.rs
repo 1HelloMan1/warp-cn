@@ -1,5 +1,6 @@
 pub mod mode_selector;
 
+use warp_i18n::tr;
 use warpui::elements::{
     ChildView, Container, CornerRadius, CrossAxisAlignment, Flex, MouseStateHandle, ParentElement,
     Radius, Text,
@@ -18,9 +19,6 @@ use crate::ai::blocklist::inline_action::inline_action_header::{
 use crate::ai::blocklist::inline_action::inline_action_icons::cancelled_icon;
 use crate::ai::blocklist::inline_action::requested_action::RenderableAction;
 use crate::appearance::Appearance;
-
-const EXPLANATION_TEXT: &str = "Would you like to create an environment for this project so you can run cloud agents in it? The agent will guide you through choosing GitHub repos, configuring a Docker image, and specifying startup commands.";
-const NO_REPOS_HELP_TEXT: &str = "If you want to create an environment with repos, rerun this command and pass in file paths or GitHub links as arguments, e.g. \"/create-environment <filepath> <GitHub URL>\".";
 
 #[derive(Debug, Clone)]
 pub enum InitEnvironmentBlockAction {
@@ -85,7 +83,7 @@ impl InitEnvironmentBlock {
             ),
             // Skip button
             simple_navigation_button(
-                "Cancel".to_string(),
+                tr!("common.cancel"),
                 MouseStateHandle::default(),
                 InitEnvironmentBlockAction::Skip,
                 false,
@@ -114,7 +112,7 @@ impl InitEnvironmentBlock {
         // Add help text if we don't have any repos to make it clearer
         if self.repos.is_empty() && !self.use_current_dir {
             let help_text = Text::new(
-                NO_REPOS_HELP_TEXT,
+                tr!("init_environment.no_repos_help_text"),
                 appearance.ui_font_family(),
                 appearance.monospace_font_size() - 2.,
             )
@@ -131,7 +129,7 @@ impl InitEnvironmentBlock {
 
         RenderableAction::new_with_element(content.finish(), app)
             .with_header(
-                HeaderConfig::new(EXPLANATION_TEXT, app)
+                HeaderConfig::new(tr!("init_environment.explanation_text"), app)
                     .with_icon(yellow_stop_icon(appearance))
                     .with_corner_radius_override(CornerRadius::with_top(Radius::Pixels(8.)))
                     .with_soft_wrap_title(),

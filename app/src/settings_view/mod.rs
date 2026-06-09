@@ -305,12 +305,11 @@ impl SettingsSection {
             Self::Warpify => tr!("settings.warpify"),
             Self::WarpAgent => tr!("settings.warp_agent"),
             Self::AgentProfiles => tr!("settings.profiles"),
-            Self::AgentMCPServers => tr!("settings.mcp_servers"),
+            Self::AgentMCPServers => tr!("settings.agent_mcp_servers"),
             Self::Knowledge => tr!("settings.knowledge"),
             Self::ThirdPartyCLIAgents => tr!("settings.third_party_cli_agents"),
             Self::CodeIndexing => tr!("settings.indexing_and_projects"),
             Self::EditorAndCodeReview => tr!("settings.editor_and_code_review"),
-            _ => self.to_string(),
         }
     }
 
@@ -729,8 +728,8 @@ impl<T: Action + Clone> ToggleSettingActionPair<T> {
 
         ToggleSettingActionPair {
             descriptions: SettingActionPairDescriptions {
-                enable: format!("Enable {description_suffix}"),
-                disable: format!("Disable {description_suffix}"),
+                enable: tr!("settings.enable_item", item = description_suffix),
+                disable: tr!("settings.disable_item", item = description_suffix),
             },
             contexts: SettingActionPairContexts {
                 enable_predicate: context_prefix.to_owned() & !id!(context_boolean_flag),
@@ -1571,28 +1570,28 @@ impl SettingsView {
 
         if ContextFlag::CreateNewSession.is_enabled() {
             items.extend(vec![
-                MenuItemFields::new("Split pane right")
+                MenuItemFields::new(tr!("pane.split_right"))
                     .with_on_select_action(SettingsAction::Split(Direction::Right))
                     .with_key_shortcut_label(keybinding_name_to_display_string(
                         "pane_group:add_right",
                         ctx,
                     ))
                     .into_item(),
-                MenuItemFields::new("Split pane left")
+                MenuItemFields::new(tr!("pane.split_left"))
                     .with_on_select_action(SettingsAction::Split(Direction::Left))
                     .with_key_shortcut_label(keybinding_name_to_display_string(
                         "pane_group:add_left",
                         ctx,
                     ))
                     .into_item(),
-                MenuItemFields::new("Split pane down")
+                MenuItemFields::new(tr!("pane.split_down"))
                     .with_on_select_action(SettingsAction::Split(Direction::Down))
                     .with_key_shortcut_label(keybinding_name_to_display_string(
                         "pane_group:add_down",
                         ctx,
                     ))
                     .into_item(),
-                MenuItemFields::new("Split pane up")
+                MenuItemFields::new(tr!("pane.split_up"))
                     .with_on_select_action(SettingsAction::Split(Direction::Up))
                     .with_key_shortcut_label(keybinding_name_to_display_string(
                         "pane_group:add_up",
@@ -1621,7 +1620,7 @@ impl SettingsView {
             );
 
             items.push(
-                MenuItemFields::new("Close pane")
+                MenuItemFields::new(tr!("pane.close"))
                     .with_on_select_action(SettingsAction::Close)
                     .with_key_shortcut_label(
                         custom_tag_to_keystroke(CustomAction::CloseCurrentSession.into())
@@ -2301,10 +2300,10 @@ impl SettingsView {
         Container::new(
             Align::new(
                 Flex::column()
-                .with_cross_axis_alignment(CrossAxisAlignment::Center)
+                    .with_cross_axis_alignment(CrossAxisAlignment::Center)
                     .with_children([
                         Text::new(
-                            "No settings match your search.",
+                            tr!("settings.search_no_matches"),
                             appearance.ui_font_family(),
                             appearance.ui_font_size(),
                         )
@@ -2312,7 +2311,7 @@ impl SettingsView {
                         .with_color(theme.sub_text_color(theme.background()).into_solid())
                         .finish(),
                         Text::new(
-                            "You may want to try using different keywords or checking for any possible typos.",
+                            tr!("settings.search_try_different_keywords"),
                             appearance.ui_font_family(),
                             appearance.ui_font_size(),
                         )
@@ -2323,7 +2322,7 @@ impl SettingsView {
             )
             .finish(),
         )
-            .with_uniform_margin(16.)
+        .with_uniform_margin(16.)
         .with_corner_radius(CornerRadius::with_all(Radius::Pixels(4.)))
         .with_background(internal_colors::fg_overlay_1(appearance.theme()))
         .finish()

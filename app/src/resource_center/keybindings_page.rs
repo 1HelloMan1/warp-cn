@@ -1,5 +1,6 @@
 use enum_iterator::{all, Sequence};
 use itertools::{Either, Itertools};
+use warp_i18n::tr;
 use warpui::elements::{
     Align, Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Element, Fill, Flex, MainAxisSize, MouseStateHandle,
@@ -346,7 +347,11 @@ impl KeybindingsView {
                         .build()
                         .finish(),
                 )
-                .with_child(self.render_text("To toggle this panel".into(), None, appearance))
+                .with_child(self.render_text(
+                    tr!("resource_center.to_toggle_this_panel"),
+                    None,
+                    appearance,
+                ))
                 .with_cross_axis_alignment(CrossAxisAlignment::Center)
                 .finish();
 
@@ -361,7 +366,7 @@ impl KeybindingsView {
             appearance
                 .ui_builder()
                 .link(
-                    "here.".into(),
+                    tr!("resource_center.here_link").into(),
                     None,
                     Some(Box::new(|ctx| {
                         ctx.dispatch_typed_action(WorkspaceAction::ConfigureKeybindingSettings {
@@ -384,7 +389,7 @@ impl KeybindingsView {
         Container::new(
             column
                 .with_child(self.render_text(
-                    "Go to settings > keyboard shortcuts to configure custom keybindings".into(),
+                    tr!("resource_center.configure_custom_keybindings"),
                     None,
                     appearance,
                 ))
@@ -412,15 +417,15 @@ impl KeybindingsView {
             Flex::column().with_cross_axis_alignment(CrossAxisAlignment::Stretch);
 
         let title = match section {
-            KeybindingSection::Essentials => "Essentials",
-            KeybindingSection::Blocks => "Blocks",
-            KeybindingSection::InputEditor => "Input Editor",
-            KeybindingSection::Terminal => "Terminal",
-            KeybindingSection::Fundamentals => "Fundamentals",
+            KeybindingSection::Essentials => tr!("resource_center.keybindings_essentials"),
+            KeybindingSection::Blocks => tr!("resource_center.keybindings_blocks"),
+            KeybindingSection::InputEditor => tr!("resource_center.keybindings_input_editor"),
+            KeybindingSection::Terminal => tr!("settings.terminal"),
+            KeybindingSection::Fundamentals => tr!("resource_center.keybindings_fundamentals"),
         };
 
         let mut section_header = self.render_text(
-            title.into(),
+            title,
             Some(UiComponentStyles {
                 font_color: Some(appearance.theme().active_ui_text_color().into()),
                 font_size: Some(SECTION_HEADER_FONT_SIZE),

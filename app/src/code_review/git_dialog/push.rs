@@ -9,6 +9,7 @@ use std::collections::HashMap;
 
 use warp_core::send_telemetry_from_ctx;
 use warp_core::ui::appearance::Appearance;
+use warp_i18n::tr;
 use warpui::elements::{
     Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Element, Flex, Hoverable, MainAxisAlignment, MainAxisSize,
@@ -58,11 +59,11 @@ pub(super) fn new_state(publish: bool, commits: Vec<Commit>) -> PushState {
     }
 }
 
-pub(super) fn confirm_label(publish: bool) -> &'static str {
+pub(super) fn confirm_label(publish: bool) -> String {
     if publish {
-        "Publish"
+        tr!("code_review.publish")
     } else {
-        "Push"
+        tr!("code_review.push")
     }
 }
 
@@ -74,11 +75,11 @@ pub(super) fn confirm_icon(publish: bool) -> Icon {
     }
 }
 
-fn loading_label(publish: bool) -> &'static str {
+fn loading_label(publish: bool) -> String {
     if publish {
-        "Publishing…"
+        tr!("code_review.publishing")
     } else {
-        "Pushing…"
+        tr!("code_review.pushing")
     }
 }
 
@@ -155,9 +156,9 @@ pub(super) fn start_confirm(me: &mut GitDialog, ctx: &mut ViewContext<GitDialog>
             match result {
                 Ok(_) => {
                     let toast_msg = if publish {
-                        "Branch successfully published."
+                        tr!("code_review.branch_successfully_published")
                     } else {
-                        "Changes successfully pushed."
+                        tr!("code_review.changes_successfully_pushed")
                     };
                     show_toast(toast_msg, ctx);
                 }
@@ -209,7 +210,7 @@ fn render_commits_section(state: &PushState, appearance: &Appearance) -> Box<dyn
     let sub_color = theme.sub_text_color(theme.surface_1()).into_solid();
 
     let label = Text::new(
-        "Included commits",
+        tr!("code_review.included_commits"),
         appearance.ui_font_family(),
         appearance.ui_font_size(),
     )
@@ -235,9 +236,9 @@ fn render_commits_section(state: &PushState, appearance: &Appearance) -> Box<dyn
             "{} {}",
             commit.files_changed,
             if commit.files_changed == 1 {
-                "file"
+                tr!("code_review.file")
             } else {
-                "files"
+                tr!("code_review.files")
             },
         );
 
@@ -336,7 +337,7 @@ fn render_commits_section(state: &PushState, appearance: &Appearance) -> Box<dyn
             } else {
                 let loading = Container::new(
                     Text::new(
-                        "Loading…",
+                        tr!("common.loading"),
                         appearance.ui_font_family(),
                         appearance.ui_font_size(),
                     )

@@ -10,8 +10,8 @@ use settings::Setting;
 use siphasher::sip::SipHasher;
 use warp_core::features::FeatureFlag;
 use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
 use warp_core::ui::theme::color::internal_colors;
+use warp_core::ui::theme::Fill;
 use warp_i18n::tr;
 use warpui::clipboard::ClipboardContent;
 use warpui::elements::new_scrollable::{
@@ -54,7 +54,7 @@ use crate::ai::agent_management::details_action_buttons::{
 use crate::ai::agent_management::telemetry::{
     AgentManagementTelemetryEvent, ArtifactType, FilterType, OpenedFrom,
 };
-use crate::ai::ambient_agents::{AgentSource, cancel_task_with_toast};
+use crate::ai::ambient_agents::{cancel_task_with_toast, AgentSource};
 use crate::ai::artifacts::{Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent};
 use crate::ai::blocklist::format_credits;
 use crate::ai::conversation_details_panel::{
@@ -89,7 +89,7 @@ use crate::workspace::{
     ForkedConversationDestination, RestoreConversationLayout, ToastStack, WorkspaceAction,
 };
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use crate::{AgentModeEntrypoint, send_telemetry_from_ctx};
+use crate::{send_telemetry_from_ctx, AgentModeEntrypoint};
 
 lazy_static! {
     static ref HASHER: SipHasher = SipHasher::new_with_keys(0, 0);
@@ -845,15 +845,15 @@ impl AgentManagementView {
                 ),
             ));
 
-            let mut sorted_envs: Vec<_> = envs.into_iter().collect();
+            let mut sorted_envs: Vec<_> = envs.iter().collect();
             sorted_envs.sort_by(|(_, name_a), (_, name_b)| name_a.cmp(name_b));
 
             for (environment_id, environment_name) in sorted_envs {
                 items.push(MenuItem::Item(
-                    MenuItemFields::new(environment_name).with_on_select_action(
+                    MenuItemFields::new(environment_name.clone()).with_on_select_action(
                         DropdownAction::SelectActionAndClose(
                             AgentManagementViewAction::SetEnvironmentFilter(
-                                EnvironmentFilter::Specific(environment_id),
+                                EnvironmentFilter::Specific(environment_id.clone()),
                             ),
                         ),
                     ),
@@ -1275,7 +1275,7 @@ impl AgentManagementView {
 
                 let window_id = ctx.window_id();
                 ToastStack::handle(ctx).update(ctx, |toast_stack, ctx| {
-                    let toast = DismissibleToast::default("Copied branch name".to_string());
+                    let toast = DismissibleToast::default(tr!("agent.copied_branch_name"));
                     toast_stack.add_ephemeral_toast(toast, window_id, ctx);
                 });
             }

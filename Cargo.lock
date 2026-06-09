@@ -14851,11 +14851,6 @@ dependencies = [
 [[package]]
 name = "warp_i18n"
 version = "0.1.0"
-dependencies = [
- "once_cell",
- "serde",
- "serde_yaml 0.8.26",
-]
 
 [[package]]
 name = "warp_isolation_platform"

@@ -1,5 +1,6 @@
 use regex::Regex;
 use warp_editor::editor::NavigationKey;
+use warp_i18n::tr;
 use warpui::elements::{
     ChildView, Container, CrossAxisAlignment, Empty, Expanded, Flex, MainAxisSize,
     MouseStateHandle, ParentElement, Text,
@@ -52,7 +53,7 @@ impl AddRegexModal {
                 ..Default::default()
             };
             let mut editor = EditorView::single_line(options, ctx);
-            editor.set_placeholder_text("e.g. \"Google API Key\"", ctx);
+            editor.set_placeholder_text(tr!("privacy.name_placeholder"), ctx);
             editor
         });
 
@@ -191,7 +192,7 @@ impl View for AddRegexModal {
         let is_submit_enabled = !pattern_text.trim().is_empty() && is_valid_regex;
 
         let name_label = Text::new(
-            "Name (optional)",
+            tr!("privacy.name_optional"),
             appearance.ui_font_family(),
             LABEL_FONT_SIZE,
         )
@@ -199,7 +200,7 @@ impl View for AddRegexModal {
         .finish();
 
         let regex_label = Text::new(
-            "Regex pattern",
+            tr!("privacy.regex_pattern"),
             appearance.ui_font_family(),
             LABEL_FONT_SIZE,
         )
@@ -218,7 +219,7 @@ impl View for AddRegexModal {
                 ButtonVariant::Accent,
                 self.submit_button_mouse_state.clone(),
             )
-            .with_text_label("Add regex".to_string())
+            .with_text_label(tr!("privacy.add_regex"))
             .with_style(button_style);
 
         if !is_submit_enabled {
@@ -233,7 +234,7 @@ impl View for AddRegexModal {
                     1.,
                     Container::new(if !is_valid_regex && !pattern_text.trim().is_empty() {
                         Text::new(
-                            "Invalid regex",
+                            tr!("privacy.invalid_regex"),
                             appearance.ui_font_family(),
                             LABEL_FONT_SIZE,
                         )
@@ -259,7 +260,7 @@ impl View for AddRegexModal {
                         ButtonVariant::Secondary,
                         self.cancel_button_mouse_state.clone(),
                     )
-                    .with_text_label("Cancel".to_string())
+                    .with_text_label(tr!("common.cancel"))
                     .with_style(button_style)
                     .build()
                     .on_click(move |ctx, _, _| {

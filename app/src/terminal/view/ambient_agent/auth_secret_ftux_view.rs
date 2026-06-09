@@ -3,6 +3,7 @@ use warp_core::ui::appearance::Appearance;
 use warp_core::ui::theme::color::internal_colors;
 use warp_core::ui::theme::Fill;
 use warp_editor::editor::NavigationKey;
+use warp_i18n::tr;
 use warp_managed_secrets::client::SecretOwner;
 use warpui::elements::{
     Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
@@ -884,7 +885,7 @@ impl AuthSecretFtuxView {
 
     fn render_button(
         &self,
-        label: &'static str,
+        label: String,
         mouse_state: MouseStateHandle,
         background: Option<Fill>,
         action: AuthSecretFtuxAction,
@@ -896,7 +897,7 @@ impl AuthSecretFtuxView {
         let text_color = theme.foreground();
         Hoverable::new(mouse_state, move |_| {
             let inner = Container::new(
-                Text::new_inline(label.to_string(), font_family, BUTTON_FONT_SIZE)
+                Text::new_inline(label.clone(), font_family, BUTTON_FONT_SIZE)
                     .with_style(Properties::default().weight(Weight::Semibold))
                     .with_color(text_color.into())
                     .finish(),
@@ -926,9 +927,9 @@ impl AuthSecretFtuxView {
         row.add_child(Expanded::new(1., Empty::new().finish()).finish());
 
         let (label, action) = if self.creation_state.is_some() {
-            ("Back", AuthSecretFtuxAction::Back)
+            (tr!("common.back"), AuthSecretFtuxAction::Back)
         } else {
-            ("Cancel", AuthSecretFtuxAction::Cancel)
+            (tr!("common.cancel"), AuthSecretFtuxAction::Cancel)
         };
         row.add_child(self.render_button(
             label,
@@ -940,7 +941,7 @@ impl AuthSecretFtuxView {
 
         let accent_fill = Appearance::as_ref(app).theme().accent();
         row.add_child(self.render_button(
-            "Continue",
+            tr!("common.continue"),
             self.continue_mouse_state.clone(),
             Some(accent_fill),
             AuthSecretFtuxAction::Continue,

@@ -1,5 +1,6 @@
 use std::default::Default;
 
+use warp_i18n::tr;
 use warpui::fonts::Weight;
 use warpui::keymap::FixedBinding;
 use warpui::presenter::ChildView;
@@ -9,8 +10,6 @@ use warpui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, Vi
 use crate::modal::Modal;
 use crate::themes::theme::ThemeKind;
 use crate::themes::theme_deletion_body::{ThemeDeletionBody, ThemeDeletionBodyEvent};
-
-const THEME_DELETION_MODAL_HEADER: &str = "Are you sure you want to delete this theme?";
 
 pub struct ThemeDeletionModal {
     theme_deletion_modal: ViewHandle<Modal<ThemeDeletionBody>>,
@@ -50,7 +49,7 @@ impl ThemeDeletionModal {
 
         let theme_deletion_modal = ctx.add_typed_action_view(|ctx| {
             Modal::new(
-                Some(THEME_DELETION_MODAL_HEADER.to_string()),
+                Some(tr!("theme.delete_theme_question")),
                 theme_deletion_body,
                 ctx,
             )

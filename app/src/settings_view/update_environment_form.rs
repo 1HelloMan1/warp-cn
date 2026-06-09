@@ -7,6 +7,7 @@ use url::Url;
 use warp_core::send_telemetry_from_ctx;
 use warp_editor::editor::NavigationKey;
 use warp_graphql::queries::user_github_info::UserGithubInfoResult;
+use warp_i18n::tr;
 use warpui::elements::{
     Border, ChildAnchor, ChildView, Clipped, ClippedScrollStateHandle, ClippedScrollable,
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss, Element, Empty, Expanded,
@@ -240,30 +241,30 @@ enum SuggestImageState {
     },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EnvironmentFormCopy {
-    name_placeholder: &'static str,
-    repos_placeholder_authed: &'static str,
-    repos_placeholder_unauthed: &'static str,
-    docker_image_label: &'static str,
-    docker_image_placeholder: &'static str,
-    description_placeholder: &'static str,
-    setup_commands_placeholder: &'static str,
-    setup_commands_helper: &'static str,
+    name_placeholder: String,
+    repos_placeholder_authed: String,
+    repos_placeholder_unauthed: String,
+    docker_image_label: String,
+    docker_image_placeholder: String,
+    description_placeholder: String,
+    setup_commands_placeholder: String,
+    setup_commands_helper: String,
     show_description_character_count: bool,
 }
 
 impl EnvironmentFormCopy {
     pub fn orchestration_modal() -> Self {
         Self {
-            name_placeholder: "e.g., dev-env",
-            repos_placeholder_authed: "Browse GitHub repos...",
-            repos_placeholder_unauthed: REPOS_PLACEHOLDER_UNAUTHED,
-            docker_image_label: "Docker image",
-            docker_image_placeholder: "e.g., node:20-alpine",
-            description_placeholder: DESCRIPTION_PLACEHOLDER,
-            setup_commands_placeholder: "e.g., node start",
-            setup_commands_helper: "Press Enter or click the submit button to add each command.",
+            name_placeholder: tr!("environment.name_placeholder_example"),
+            repos_placeholder_authed: tr!("environment.browse_github_repos"),
+            repos_placeholder_unauthed: tr!("environment.paste_repo_urls"),
+            docker_image_label: tr!("environment.docker_image"),
+            docker_image_placeholder: tr!("environment.docker_image_placeholder_short"),
+            description_placeholder: tr!("environment.description_placeholder"),
+            setup_commands_placeholder: tr!("environment.setup_commands_placeholder_short"),
+            setup_commands_helper: tr!("environment.setup_commands_helper_short"),
             show_description_character_count: false,
         }
     }
@@ -272,14 +273,14 @@ impl EnvironmentFormCopy {
 impl Default for EnvironmentFormCopy {
     fn default() -> Self {
         Self {
-            name_placeholder: "Environment name",
-            repos_placeholder_authed: REPOS_PLACEHOLDER_AUTHED,
-            repos_placeholder_unauthed: REPOS_PLACEHOLDER_UNAUTHED,
-            docker_image_label: "Docker image reference",
-            docker_image_placeholder: "e.g. python:3.11, node:20-alpine",
-            description_placeholder: DESCRIPTION_PLACEHOLDER,
-            setup_commands_placeholder: "e.g. cd my-repo && pip install -r requirements.txt",
-            setup_commands_helper: "Setup commands run independently. Each command runs from the workspace root (/workspace). If a command depends on the previous one, combine them with &&.",
+            name_placeholder: tr!("environment.name_placeholder"),
+            repos_placeholder_authed: tr!("environment.enter_repos_owner_repo_format"),
+            repos_placeholder_unauthed: tr!("environment.paste_repo_urls"),
+            docker_image_label: tr!("environment.docker_image_reference"),
+            docker_image_placeholder: tr!("environment.docker_image_placeholder"),
+            description_placeholder: tr!("environment.description_placeholder"),
+            setup_commands_placeholder: tr!("environment.setup_commands_placeholder"),
+            setup_commands_helper: tr!("environment.setup_commands_helper"),
             show_description_character_count: true,
         }
     }
@@ -361,9 +362,6 @@ pub struct UpdateEnvironmentForm {
 }
 
 const DESCRIPTION_MAX_CHARS: usize = 240;
-const DESCRIPTION_PLACEHOLDER: &str = "e.g., this environment is for all front end focused agents";
-const REPOS_PLACEHOLDER_AUTHED: &str = "Enter repos (owner/repo format)";
-const REPOS_PLACEHOLDER_UNAUTHED: &str = "Paste repo URL(s)";
 const FORM_FIELD_SPACING: f32 = 20.;
 const FORM_LABEL_SPACING: f32 = 6.;
 const FORM_INPUT_HEIGHT: f32 = 36.;
@@ -407,16 +405,17 @@ impl UpdateEnvironmentForm {
         });
         let copy = EnvironmentFormCopy::default();
         // Create editors
-        let name_editor = Self::create_single_line_editor(copy.name_placeholder, ctx);
+        let name_editor = Self::create_single_line_editor(copy.name_placeholder.clone(), ctx);
         let description_editor = Self::create_description_editor(ctx);
         let docker_image_editor =
-            Self::create_single_line_editor(copy.docker_image_placeholder, ctx);
+            Self::create_single_line_editor(copy.docker_image_placeholder.clone(), ctx);
         let repos_input_editor =
-            Self::create_single_line_editor(copy.repos_placeholder_authed, ctx);
+            Self::create_single_line_editor(copy.repos_placeholder_authed.clone(), ctx);
 
-        let setup_commands_input = ctx.add_typed_action_view(|ctx| {
+        let setup_commands_placeholder = copy.setup_commands_placeholder.clone();
+        let setup_commands_input = ctx.add_typed_action_view(move |ctx| {
             let mut input = SubmittableTextInput::new(ctx);
-            input.set_placeholder_text(copy.setup_commands_placeholder, ctx);
+            input.set_placeholder_text(setup_commands_placeholder.clone(), ctx);
             // Keep this consistent with other form inputs (e.g. repos): caller controls spacing.
             input.set_outer_margins(0., 0., ctx);
             input
@@ -462,7 +461,7 @@ impl UpdateEnvironmentForm {
 
         // Create buttons
         let submit_button = ctx.add_typed_action_view(|_| {
-            ActionButton::new("Create", PrimaryTheme)
+            ActionButton::new(tr!("common.create"), PrimaryTheme)
                 .with_icon(Icon::Check)
                 .on_click(|ctx| {
                     ctx.dispatch_typed_action(UpdateEnvironmentFormAction::Submit);
@@ -470,7 +469,7 @@ impl UpdateEnvironmentForm {
         });
 
         let delete_button = ctx.add_typed_action_view(|_| {
-            ActionButton::new("Delete environment", DangerSecondaryTheme)
+            ActionButton::new(tr!("environment.delete"), DangerSecondaryTheme)
                 .with_icon(Icon::Trash)
                 .on_click(|ctx| {
                     ctx.dispatch_typed_action(UpdateEnvironmentFormAction::Delete);
@@ -478,7 +477,7 @@ impl UpdateEnvironmentForm {
         });
 
         let cancel_button = ctx.add_typed_action_view(|_| {
-            ActionButton::new("Cancel", SecondaryTheme).on_click(|ctx| {
+            ActionButton::new(tr!("common.cancel"), SecondaryTheme).on_click(|ctx| {
                 ctx.dispatch_typed_action(UpdateEnvironmentFormAction::Cancel);
             })
         });
@@ -682,21 +681,21 @@ impl UpdateEnvironmentForm {
     }
 
     pub fn set_copy(&mut self, copy: EnvironmentFormCopy, ctx: &mut ViewContext<Self>) {
-        self.copy = copy;
+        self.copy = copy.clone();
         self.name_editor.update(ctx, |editor, ctx| {
-            editor.set_placeholder_text(copy.name_placeholder, ctx);
+            editor.set_placeholder_text(copy.name_placeholder.clone(), ctx);
         });
         self.description_editor.update(ctx, |editor, ctx| {
-            editor.set_placeholder_text(copy.description_placeholder, ctx);
+            editor.set_placeholder_text(copy.description_placeholder.clone(), ctx);
         });
         self.docker_image_editor.update(ctx, |editor, ctx| {
-            editor.set_placeholder_text(copy.docker_image_placeholder, ctx);
+            editor.set_placeholder_text(copy.docker_image_placeholder.clone(), ctx);
         });
         self.repos_input_editor.update(ctx, |editor, ctx| {
-            editor.set_placeholder_text(copy.repos_placeholder_authed, ctx);
+            editor.set_placeholder_text(copy.repos_placeholder_authed.clone(), ctx);
         });
         self.setup_commands_input.update(ctx, |input, ctx| {
-            input.set_placeholder_text(copy.setup_commands_placeholder, ctx);
+            input.set_placeholder_text(copy.setup_commands_placeholder.clone(), ctx);
         });
         self.update_repos_input_placeholder(ctx);
         ctx.notify();
@@ -831,10 +830,10 @@ impl UpdateEnvironmentForm {
 
     fn update_submit_button_label(&mut self, ctx: &mut ViewContext<Self>) {
         let button_text = match (&self.mode, self.show_header) {
-            (EnvironmentFormMode::Create, true) => "Create",
-            (EnvironmentFormMode::Create, false) => "Create environment",
-            (EnvironmentFormMode::Edit { .. }, true) => "Save",
-            (EnvironmentFormMode::Edit { .. }, false) => "Save environment",
+            (EnvironmentFormMode::Create, true) => tr!("common.create"),
+            (EnvironmentFormMode::Create, false) => tr!("environment.create"),
+            (EnvironmentFormMode::Edit { .. }, true) => tr!("common.save"),
+            (EnvironmentFormMode::Edit { .. }, false) => tr!("environment.save"),
         };
         self.submit_button.update(ctx, |button, ctx| {
             button.set_label(button_text, ctx);
@@ -867,7 +866,7 @@ impl UpdateEnvironmentForm {
                 self.remove_setup_command_mouse_states.clear();
                 // Update button text for Create mode
                 self.submit_button.update(ctx, |button, ctx| {
-                    button.set_label("Create", ctx);
+                    button.set_label(tr!("common.create"), ctx);
                 });
             }
             EnvironmentFormInitArgs::Edit {
@@ -908,7 +907,7 @@ impl UpdateEnvironmentForm {
                     .collect();
                 // Update button text for Edit mode
                 self.submit_button.update(ctx, |button, ctx| {
-                    button.set_label("Save", ctx);
+                    button.set_label(tr!("common.save"), ctx);
                 });
             }
         }
@@ -944,9 +943,9 @@ impl UpdateEnvironmentForm {
         let placeholder = if self.github_dropdown_state.auth_url.is_some()
             || self.github_dropdown_state.load_error_message.is_some()
         {
-            self.copy.repos_placeholder_unauthed
+            self.copy.repos_placeholder_unauthed.clone()
         } else {
-            self.copy.repos_placeholder_authed
+            self.copy.repos_placeholder_authed.clone()
         };
         self.repos_input_editor.update(ctx, |editor, ctx| {
             editor.set_placeholder_text(placeholder, ctx);
@@ -962,10 +961,10 @@ impl UpdateEnvironmentForm {
     }
 
     fn create_single_line_editor(
-        placeholder: &'static str,
+        placeholder: String,
         ctx: &mut ViewContext<Self>,
     ) -> ViewHandle<EditorView> {
-        ctx.add_typed_action_view(|ctx| {
+        ctx.add_typed_action_view(move |ctx| {
             let appearance = Appearance::as_ref(ctx);
             let options = SingleLineEditorOptions {
                 text: TextOptions {
@@ -979,7 +978,7 @@ impl UpdateEnvironmentForm {
                 ..Default::default()
             };
             let mut editor = EditorView::single_line(options, ctx);
-            editor.set_placeholder_text(placeholder, ctx);
+            editor.set_placeholder_text(placeholder.clone(), ctx);
             editor
         })
     }
@@ -1026,7 +1025,7 @@ impl UpdateEnvironmentForm {
                 ..Default::default()
             };
             let mut editor = EditorView::new(options, ctx);
-            editor.set_placeholder_text(DESCRIPTION_PLACEHOLDER, ctx);
+            editor.set_placeholder_text(tr!("environment.description_placeholder"), ctx);
             editor
         })
     }
@@ -1353,18 +1352,14 @@ impl UpdateEnvironmentForm {
                         me.update_repos_input_placeholder(ctx);
                     }
                     Ok(UserGithubInfoResult::Unknown) => {
-                        me.github_dropdown_state.load_error_message = Some(
-                            "Couldn't load GitHub repos. You can paste repo URL(s), or retry."
-                                .to_string(),
-                        );
+                        me.github_dropdown_state.load_error_message =
+                            Some(tr!("environment.repos_load_failed"));
                         me.update_repos_input_placeholder(ctx);
                     }
                     Err(e) => {
                         debug!("Failed to load GitHub repos: {e}");
-                        me.github_dropdown_state.load_error_message = Some(
-                            "Couldn't load GitHub repos. You can paste repo URL(s), or retry."
-                                .to_string(),
-                        );
+                        me.github_dropdown_state.load_error_message =
+                            Some(tr!("environment.repos_load_failed"));
                         me.update_repos_input_placeholder(ctx);
                     }
                 }
@@ -1649,7 +1644,7 @@ impl UpdateEnvironmentForm {
                         theme.active_ui_text_color()
                     };
 
-                    Text::new_inline("Share with team", font_family, font_size)
+                    Text::new_inline(tr!("environment.share_with_team"), font_family, font_size)
                         .with_color(color.into())
                         .finish()
                 },
@@ -1685,10 +1680,8 @@ impl UpdateEnvironmentForm {
         }
 
         Some(render_warning_box(
-            WarningBoxConfig::new(
-                "Personal environments cannot be used with external integrations or team API keys. For the best experience, use shared environments.",
-            )
-            .with_width(self.field_max_width),
+            WarningBoxConfig::new(tr!("environment.personal_warning"))
+                .with_width(self.field_max_width),
             appearance,
         ))
     }
@@ -1731,8 +1724,8 @@ impl UpdateEnvironmentForm {
 
     fn render_header(&self, appearance: &Appearance, app: &AppContext) -> Box<dyn Element> {
         let (title, button_handle) = match &self.mode {
-            EnvironmentFormMode::Create => ("Create environment", &self.submit_button),
-            EnvironmentFormMode::Edit { .. } => ("Edit environment", &self.submit_button),
+            EnvironmentFormMode::Create => (tr!("environment.create"), &self.submit_button),
+            EnvironmentFormMode::Edit { .. } => (tr!("environment.edit"), &self.submit_button),
         };
 
         let submit_actions = || self.render_submit_actions(appearance, app, button_handle);
@@ -1741,14 +1734,14 @@ impl UpdateEnvironmentForm {
             .with_main_axis_size(MainAxisSize::Max)
             .with_main_axis_alignment(MainAxisAlignment::SpaceBetween)
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
-            .with_child(self.render_back_button_and_title(title, appearance))
+            .with_child(self.render_back_button_and_title(&title, appearance))
             .with_child(submit_actions())
             .finish();
 
         let compact_header = Flex::column()
             .with_cross_axis_alignment(CrossAxisAlignment::Start)
             .with_spacing(8.)
-            .with_child(self.render_back_button_and_title(title, appearance))
+            .with_child(self.render_back_button_and_title(&title, appearance))
             .with_child(submit_actions())
             .finish();
 
@@ -1762,11 +1755,7 @@ impl UpdateEnvironmentForm {
         .finish()
     }
 
-    fn render_form_label(
-        label: &'static str,
-        required: bool,
-        appearance: &Appearance,
-    ) -> Box<dyn Element> {
+    fn render_form_label(label: &str, required: bool, appearance: &Appearance) -> Box<dyn Element> {
         let theme = appearance.theme();
         let mut row = Flex::row()
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
@@ -1774,7 +1763,7 @@ impl UpdateEnvironmentForm {
 
         row.add_child(
             Text::new(
-                label,
+                label.to_string(),
                 appearance.ui_font_family(),
                 appearance.ui_font_size(),
             )
@@ -1796,7 +1785,7 @@ impl UpdateEnvironmentForm {
     }
 
     fn render_form_field(
-        label: &'static str,
+        label: &str,
         required: bool,
         helper_text: Option<&'static str>,
         editor: &ViewHandle<EditorView>,
@@ -1858,7 +1847,7 @@ impl UpdateEnvironmentForm {
             .with_spacing(FORM_LABEL_SPACING);
 
         field.add_child(Self::render_form_label(
-            "Setup command(s)",
+            &tr!("environment.setup_commands"),
             false,
             appearance,
         ));
@@ -1881,7 +1870,7 @@ impl UpdateEnvironmentForm {
             });
 
         let helper_text = Text::new(
-            self.copy.setup_commands_helper,
+            self.copy.setup_commands_helper.clone(),
             appearance.ui_font_family(),
             appearance.ui_font_size() * 0.85,
         )
@@ -1929,7 +1918,7 @@ impl UpdateEnvironmentForm {
 
         field.add_child(
             Text::new(
-                "Description",
+                tr!("environment.description"),
                 appearance.ui_font_family(),
                 appearance.ui_font_size(),
             )
@@ -1992,7 +1981,7 @@ impl UpdateEnvironmentForm {
     fn render_repos_field_label(&self, appearance: &Appearance) -> Box<dyn Element> {
         let theme = appearance.theme();
         Text::new(
-            "Repo(s)",
+            tr!("environment.repos"),
             appearance.ui_font_family(),
             appearance.ui_font_size(),
         )
@@ -2022,7 +2011,7 @@ impl UpdateEnvironmentForm {
                     .with_child(
                         Container::new(
                             Text::new(
-                                "Loading...",
+                                tr!("common.loading"),
                                 appearance.ui_font_family(),
                                 appearance.ui_font_size(),
                             )
@@ -2111,7 +2100,7 @@ impl UpdateEnvironmentForm {
                         )
                         .with_child(
                             Text::new(
-                                "Auth with GitHub",
+                                tr!("environment.auth_with_github"),
                                 appearance.ui_font_family(),
                                 appearance.ui_font_size(),
                             )
@@ -2159,7 +2148,7 @@ impl UpdateEnvironmentForm {
             .github_dropdown_state
             .load_error_message
             .clone()
-            .unwrap_or_else(|| "Failed to load GitHub repositories".to_string());
+            .unwrap_or_else(|| tr!("environment.github_repos_load_failed"));
 
         let mut field = Flex::column()
             .with_cross_axis_alignment(CrossAxisAlignment::Stretch)
@@ -2225,7 +2214,7 @@ impl UpdateEnvironmentForm {
                             )
                             .with_child(
                                 Text::new(
-                                    "Retry",
+                                    tr!("environment.retry"),
                                     appearance.ui_font_family(),
                                     appearance.ui_font_size(),
                                 )
@@ -2468,7 +2457,7 @@ impl UpdateEnvironmentForm {
     fn render_repo_helper_text_row(&self, appearance: &Appearance) -> Box<dyn Element> {
         let theme = appearance.theme();
         let helper = Text::new(
-            "Type owner/repo and press Enter to add, or select from dropdown.",
+            tr!("environment.repo_helper_text"),
             appearance.ui_font_family(),
             appearance.ui_font_size() * 0.85,
         )
@@ -2494,7 +2483,7 @@ impl UpdateEnvironmentForm {
             // Plain text part
             text_row.add_child(
                 Text::new(
-                    "Missing a repo?",
+                    tr!("environment.missing_repo"),
                     appearance.ui_font_family(),
                     appearance.ui_font_size() * 0.85,
                 )
@@ -2512,7 +2501,7 @@ impl UpdateEnvironmentForm {
                         theme.accent()
                     };
                     Text::new(
-                        "Configure access on GitHub",
+                        tr!("environment.configure_access_on_github"),
                         appearance.ui_font_family(),
                         appearance.ui_font_size() * 0.85,
                     )
@@ -2681,7 +2670,7 @@ impl UpdateEnvironmentForm {
             content.add_child(
                 Container::new(
                     Text::new(
-                        "No repositories found",
+                        tr!("environment.no_repositories_found"),
                         appearance.ui_font_family(),
                         appearance.ui_font_size(),
                     )
@@ -2966,7 +2955,7 @@ impl UpdateEnvironmentForm {
                 let ui_builder = appearance.ui_builder().clone();
                 move || {
                     ui_builder
-                        .tool_tip(format!("Open image at {docker_hub_url}"))
+                        .tool_tip(tr!("environment.open_image_at", url = docker_hub_url))
                         .build()
                         .finish()
                 }
@@ -2993,7 +2982,7 @@ impl UpdateEnvironmentForm {
 
         // Label (without suggest button)
         field.add_child(Self::render_form_label(
-            self.copy.docker_image_label,
+            &self.copy.docker_image_label,
             true,
             appearance,
         ));
@@ -3090,12 +3079,12 @@ impl UpdateEnvironmentForm {
         let is_disabled = !self.can_suggest_image_for_current_repos();
 
         let button_text = if is_loading {
-            "Generating…"
+            tr!("environment.generating")
         } else {
-            "Suggest image"
+            tr!("environment.suggest_image")
         };
 
-        let tooltip_text = "Warp will suggest a Docker image based on your selected repositories.";
+        let tooltip_text = tr!("environment.suggest_image_tooltip");
 
         let button = Hoverable::new(
             self.suggest_image_button_mouse_state.clone(),
@@ -3123,7 +3112,7 @@ impl UpdateEnvironmentForm {
                     .finish();
 
                 let text = Text::new(
-                    button_text,
+                    button_text.clone(),
                     appearance.ui_font_family(),
                     appearance.ui_font_size(),
                 )
@@ -3214,18 +3203,16 @@ impl UpdateEnvironmentForm {
                 let auth_url_with_next = self.auth_url_with_next(auth_url);
                 let action = UpdateEnvironmentFormAction::OpenUrl(auth_url_with_next);
                 let button = WarningBoxButtonConfig::new(
-                    "Authenticate",
+                    tr!("environment.authenticate"),
                     self.suggest_image_auth_button_mouse_state.clone(),
                     move |ctx| {
                         ctx.dispatch_typed_action(action.clone());
                     },
                 );
                 Some(render_warning_box(
-                    WarningBoxConfig::new(
-                        "You need to grant access to your GitHub repos to suggest a Docker image",
-                    )
-                    .with_width(self.field_max_width)
-                    .with_button(button),
+                    WarningBoxConfig::new(tr!("environment.suggest_image_auth_required"))
+                        .with_width(self.field_max_width)
+                        .with_button(button),
                     appearance,
                 ))
             }
@@ -3248,7 +3235,7 @@ impl UpdateEnvironmentForm {
     ) -> Box<dyn Element> {
         let action = UpdateEnvironmentFormAction::LaunchAgentForSelectedRepos;
         let button = WarningBoxButtonConfig::new(
-            "Launch agent",
+            tr!("environment.launch_agent"),
             self.suggest_image_launch_agent_button_mouse_state.clone(),
             move |ctx| {
                 ctx.dispatch_typed_action(action.clone());
@@ -3256,13 +3243,11 @@ impl UpdateEnvironmentForm {
         );
 
         render_warning_box(
-            WarningBoxConfig::new(
-                "We couldn't find a good match. We recommend using a custom Docker image for these repos.",
-            )
-            .with_description(reason)
-            .with_icon(Icon::AlertTriangle)
-            .with_width(self.field_max_width)
-            .with_button(button),
+            WarningBoxConfig::new(tr!("environment.suggest_image_no_match"))
+                .with_description(reason)
+                .with_icon(Icon::AlertTriangle)
+                .with_width(self.field_max_width)
+                .with_button(button),
             appearance,
         )
     }
@@ -3522,7 +3507,7 @@ impl View for UpdateEnvironmentForm {
 
         // Form fields
         page.add_child(Self::render_form_field(
-            "Name",
+            &tr!("environment.name"),
             true,
             None,
             &self.name_editor,

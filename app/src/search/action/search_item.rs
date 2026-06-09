@@ -3,6 +3,7 @@ use std::sync::Arc;
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
 use pathfinder_color::ColorU;
+use warp_i18n::tr;
 use warpui::elements::{
     Align, ConstrainedBox, Container, Flex, Highlight, ParentElement, Shrinkable, Text,
 };
@@ -147,13 +148,13 @@ impl SearchItem for MatchedBinding {
     fn accessibility_label(&self) -> String {
         let trigger = self.binding.trigger.as_ref();
 
-        format!(
-            "Selected {}, {}.",
-            &self
+        tr!(
+            "search.selected_action_with_trigger",
+            action = self
                 .binding
                 .description
                 .in_context(DescriptionContext::Default),
-            trigger.map(Keystroke::normalized).unwrap_or_default()
+            trigger = trigger.map(Keystroke::normalized).unwrap_or_default()
         )
     }
 
@@ -161,10 +162,10 @@ impl SearchItem for MatchedBinding {
         self.binding
             .trigger
             .as_ref()
-            .map_or("Press enter to confirm.".into(), |trigger| {
-                format!(
-                    "Press enter to confirm. Use {} binding to run this action in the future.",
-                    trigger.normalized()
+            .map_or(tr!("search.press_enter_confirm"), |trigger| {
+                tr!(
+                    "search.press_enter_confirm_with_binding",
+                    binding = trigger.normalized()
                 )
             })
             .into()

@@ -24,6 +24,7 @@ use warp_editor::content::text::{
     CODE_BLOCK_SHELL_DISPLAY_LANG,
 };
 use warp_editor::editor::RunnableCommandModel;
+use warp_i18n::tr;
 use warp_util::user_input::UserInput;
 use warpui::elements::{
     Align, Border, Container, CornerRadius, CrossAxisAlignment, Empty, Flex, MainAxisAlignment,
@@ -671,7 +672,7 @@ impl RunnableCommandModel for NotebookCommand {
             .with_active_styles(active_highlight)
             .with_tooltip(move || {
                 tooltip_builder_raw
-                    .tool_tip("Raw".to_string())
+                    .tool_tip(tr!("notebook.raw"))
                     .build()
                     .finish()
             })
@@ -696,7 +697,7 @@ impl RunnableCommandModel for NotebookCommand {
             .with_active_styles(active_highlight)
             .with_tooltip(move || {
                 tooltip_builder_rendered
-                    .tool_tip("Rendered".to_string())
+                    .tool_tip(tr!("notebook.rendered"))
                     .build()
                     .finish()
             })
@@ -737,7 +738,7 @@ impl RunnableCommandModel for NotebookCommand {
                             self.mouse_state_handles
                                 .mermaid_fullscreen_button_state
                                 .clone(),
-                            "Open full screen",
+                            tr!("notebook.open_full_screen"),
                             None,
                         )
                         .on_click(move |ctx, app, _| {
@@ -771,7 +772,7 @@ impl RunnableCommandModel for NotebookCommand {
                     appearance,
                     Icon::Copy,
                     self.mouse_state_handles.copy_button_state.clone(),
-                    "Copy",
+                    tr!("common.copy"),
                     custom_action_to_display(CustomAction::Copy),
                 )
                 .on_click(move |ctx, app, _| {

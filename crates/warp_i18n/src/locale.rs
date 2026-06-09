@@ -1,8 +1,6 @@
 use std::env;
 use std::fmt;
-use std::sync::RwLock;
-
-use once_cell::sync::Lazy;
+use std::sync::{OnceLock, RwLock};
 
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Locale {
@@ -25,10 +23,14 @@ impl fmt::Display for Locale {
     }
 }
 
-static LOCALE_OVERRIDE_FOR_TESTS: Lazy<RwLock<Option<Locale>>> = Lazy::new(|| RwLock::new(None));
+static LOCALE_OVERRIDE_FOR_TESTS: OnceLock<RwLock<Option<Locale>>> = OnceLock::new();
+
+fn locale_override_for_tests() -> &'static RwLock<Option<Locale>> {
+    LOCALE_OVERRIDE_FOR_TESTS.get_or_init(|| RwLock::new(None))
+}
 
 pub(crate) fn current_locale() -> Locale {
-    if let Some(locale) = *LOCALE_OVERRIDE_FOR_TESTS
+    if let Some(locale) = *locale_override_for_tests()
         .read()
         .expect("locale test override lock poisoned")
     {
@@ -39,7 +41,7 @@ pub(crate) fn current_locale() -> Locale {
 }
 
 pub fn set_locale_for_tests(locale: Locale) {
-    *LOCALE_OVERRIDE_FOR_TESTS
+    *locale_override_for_tests()
         .write()
         .expect("locale test override lock poisoned") = Some(locale);
 }

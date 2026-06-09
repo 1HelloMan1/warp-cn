@@ -9,6 +9,7 @@ use warp_core::ui::appearance::Appearance;
 use warp_core::ui::Icon;
 use warp_graphql::billing::AddonCreditsOption;
 use warp_graphql::error::BudgetExceededError;
+use warp_i18n::tr;
 use warpui::elements::{
     Align, Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, DropShadow, Expanded, Flex, FormattedTextElement, HighlightedHyperlink,
@@ -250,7 +251,7 @@ impl BuyCreditsBanner {
 
         let sub_text_color = theme.sub_text_color(theme.surface_1());
 
-        let label = Text::new_inline("Auto reload", appearance.ui_font_family(), 12.)
+        let label = Text::new_inline(tr!("billing.auto_reload"), appearance.ui_font_family(), 12.)
             .with_color(sub_text_color.into())
             .finish();
 
@@ -261,9 +262,9 @@ impl BuyCreditsBanner {
             .map(|option| option.credits)
             .unwrap_or(0);
 
-        let tooltip_text = format!(
-            "When enabled, auto reload will purchase {} credits when your credit balance gets low",
-            selected_credits
+        let tooltip_text = tr!(
+            "billing.auto_reload_tooltip",
+            credits = selected_credits.to_string(),
         );
 
         // Create info icon with a custom sub_text_color & mouse cursor (i.e. as opposed to using IconWithTooltip)
@@ -413,16 +414,16 @@ impl BuyCreditsBanner {
 
         // Banner text with title and description based on admin status
         let banner_description = if has_admin_permissions {
-            "Your monthly spend limit has been reached. Increase it to continue."
+            tr!("billing.monthly_limit_reached_admin_description")
         } else {
-            "Contact a team admin to increase monthly limit."
+            tr!("billing.monthly_limit_reached_non_admin_description")
         };
 
         let banner_text = Flex::column()
             .with_children([
                 appearance
                     .ui_builder()
-                    .paragraph("Monthly limit reached")
+                    .paragraph(tr!("billing.monthly_limit_reached"))
                     .with_style(UiComponentStyles {
                         font_size: Some(14.),
                         ..Default::default()
@@ -473,7 +474,7 @@ impl BuyCreditsBanner {
                     }),
                     ..Default::default()
                 })
-                .with_text_label("Manage billing".to_string())
+                .with_text_label(tr!("billing.manage_billing"))
                 .build()
                 .on_click(|ctx, _, _| {
                     ctx.dispatch_typed_action(Action::ManageBilling);
@@ -558,7 +559,7 @@ impl BuyCreditsBanner {
         let make_banner_text = || {
             let mut banner_text_children = vec![appearance
                 .ui_builder()
-                .paragraph("Out of credits")
+                .paragraph(tr!("billing.out_of_credits"))
                 .with_style(UiComponentStyles {
                     font_size: Some(14.),
                     ..Default::default()
@@ -570,11 +571,14 @@ impl BuyCreditsBanner {
             if is_at_monthly_limit || would_purchase_exceed_limit {
                 // Create formatted text with clickable hyperlink
                 let warning_text_fragments = vec![
-                    FormattedTextFragment::plain_text(
-                        "Purchasing these credits would take you over your monthly spend limit. ",
+                    FormattedTextFragment::plain_text(tr!(
+                        "billing.purchase_would_exceed_limit_prefix"
+                    )),
+                    FormattedTextFragment::hyperlink_action(
+                        tr!("billing.increase_it"),
+                        Action::ManageBilling,
                     ),
-                    FormattedTextFragment::hyperlink_action("Increase it", Action::ManageBilling),
-                    FormattedTextFragment::plain_text(" to continue."),
+                    FormattedTextFragment::plain_text(tr!("billing.to_continue_suffix")),
                 ];
 
                 let formatted_warning = FormattedTextElement::new(
@@ -602,9 +606,9 @@ impl BuyCreditsBanner {
             } else {
                 // Default message when not at limit
                 let banner_description = if has_admin_permissions {
-                    "Add more credits to your account to continue using Oz agents."
+                    tr!("billing.add_more_credits_continue_oz")
                 } else {
-                    "Contact a team admin to purchase more credits to continue."
+                    tr!("billing.contact_team_admin_purchase_more_credits")
                 };
 
                 banner_text_children.push(
@@ -643,9 +647,9 @@ impl BuyCreditsBanner {
                 || would_purchase_exceed_limit;
 
             let button_text = if self.purchase_addon_credits_loading {
-                "Buying…".to_string()
+                tr!("billing.buying")
             } else {
-                "Buy".to_string()
+                tr!("billing.buy")
             };
 
             let button_font_color = buy_button_disabled.then_some(

@@ -1,0 +1,125 @@
+name: Warp CN Build
+
+on:
+  push:
+    branches:
+      - master
+      - main
+      - "cn/**"
+      - "i18n/**"
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_profile:
+        description: "Cargo profile to build"
+        required: true
+        default: "dev"
+        type: choice
+        options:
+          - dev
+          - release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warp-cn-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  BUILD_PROFILE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_profile || 'dev' }}
+  WARP_SKIP_COMMON_SKILLS_INSTALL: "1"
+  NO_COLOR: "1"
+  TERM: xterm-256color
+
+jobs:
+  macos-build:
+    name: macOS warp-oss ${{ env.BUILD_PROFILE }} build
+    runs-on: macos-14
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Prepare macOS build dependencies
+        run: |
+          brew list protobuf >/dev/null 2>&1 || brew install protobuf
+          brew list git-lfs >/dev/null 2>&1 || brew install git-lfs
+
+          sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer || true
+          sudo xcodebuild -license accept || true
+          xcodebuild -runFirstLaunch || true
+          xcodebuild -downloadComponent MetalToolchain || true
+
+      - name: Fetch LFS assets
+        run: |
+          git lfs install --local
+          git remote add upstream https://github.com/warpdotdev/warp.git || true
+          git lfs pull upstream || git lfs pull origin
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.92.0
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Check formatting
+        run: cargo fmt -- --check
+
+      - name: Test i18n catalog
+        run: cargo test -p warp_i18n
+
+      - name: Lint i18n crate
+        run: cargo clippy -p warp_i18n --all-targets --tests -- -D warnings
+
+      - name: Check Warp library
+        run: cargo check -p warp --lib
+
+      - name: Build warp-oss
+        run: |
+          if [ "$BUILD_PROFILE" = "release" ]; then
+            cargo build --bin warp-oss --features gui --release
+          else
+            cargo build --bin warp-oss --features gui
+          fi
+
+      - name: Install cargo-bundle
+        run: ./script/install_cargo_bundle
+
+      - name: Bundle WarpOss.app
+        run: |
+          pushd app
+          if [ "$BUILD_PROFILE" = "release" ]; then
+            cargo bundle --bin warp-oss --features gui --release
+          else
+            cargo bundle --bin warp-oss --features gui
+          fi
+          popd
+
+      - name: Upload warp-oss binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: warp-oss-${{ env.BUILD_PROFILE }}-macos
+          path: |
+            target/debug/warp-oss
+            target/release/warp-oss
+          if-no-files-found: ignore
+
+      - name: Upload WarpOss app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: WarpOss-${{ env.BUILD_PROFILE }}.app
+          path: |
+            target/debug/bundle/osx/WarpOss.app
+            target/release/bundle/osx/WarpOss.app
+          if-no-files-found: error

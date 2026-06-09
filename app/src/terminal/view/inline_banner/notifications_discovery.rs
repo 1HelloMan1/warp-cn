@@ -1,4 +1,5 @@
 use serde::Serialize;
+use warp_i18n::tr;
 use warpui::elements::MouseStateHandle;
 use warpui::notification::RequestPermissionsOutcome;
 use warpui::Element;
@@ -45,7 +46,7 @@ pub fn render_inline_notifications_discovery_banner(
     let active_ui_text_color = appearance.theme().active_ui_text_color().into_solid();
 
     let learn_more_button = InlineBannerTextButton {
-        text: "Learn more".to_string(),
+        text: tr!("common.learn_more"),
         text_color: active_ui_text_color,
         button_state: InlineBannerButtonState {
             on_click_event: TerminalAction::NotificationsDiscoveryBanner(
@@ -58,7 +59,7 @@ pub fn render_inline_notifications_discovery_banner(
         variant: InlineBannerTextButtonVariant::Secondary,
     };
     let troubleshoot_button = InlineBannerTextButton {
-        text: "Troubleshoot".to_string(),
+        text: tr!("terminal.notifications.troubleshoot"),
         text_color: active_ui_text_color,
         button_state: InlineBannerButtonState {
             on_click_event: TerminalAction::NotificationsDiscoveryBanner(
@@ -72,20 +73,14 @@ pub fn render_inline_notifications_discovery_banner(
     };
 
     let (title, buttons) = match notifications_mode {
-        NotificationsMode::Dismissed => (
-            "We won't show this banner again, but you can always go to Settings to enable notifications.",
-            vec![],
-        ),
-        NotificationsMode::Disabled => (
-            "Notifications were turned off, but you can always go to Settings to enable notifications.",
-            vec![],
-        ),
+        NotificationsMode::Dismissed => (tr!("terminal.notifications.dismissed_banner"), vec![]),
+        NotificationsMode::Disabled => (tr!("terminal.notifications.disabled_banner"), vec![]),
         NotificationsMode::Unset => (
-            trigger.discovery_banner_copy(),
+            trigger.discovery_banner_copy_i18n(),
             vec![
                 learn_more_button,
                 InlineBannerTextButton {
-                    text: "Enable".to_string(),
+                    text: tr!("common.enable"),
                     text_color: active_ui_text_color,
                     button_state: InlineBannerButtonState {
                         on_click_event: TerminalAction::NotificationsDiscoveryBanner(
@@ -105,20 +100,20 @@ pub fn render_inline_notifications_discovery_banner(
             let (title, docs_button) = match request_outcome {
                 Some(request_outcome) => match request_outcome {
                     RequestPermissionsOutcome::Accepted => (
-                        "Success! You are now ready to receive desktop notifications.",
+                        tr!("terminal.notifications.success_banner"),
                         learn_more_button,
                     ),
                     RequestPermissionsOutcome::PermissionsDenied => (
-                        "Warp was denied permissions to send you notifications.",
+                        tr!("terminal.notifications.permission_denied_banner"),
                         troubleshoot_button,
                     ),
                     RequestPermissionsOutcome::OtherError { .. } => (
-                        "Something went wrong while requesting permissions.",
+                        tr!("terminal.notifications.permission_error_banner"),
                         troubleshoot_button,
                     ),
                 },
                 None => (
-                    "Don't forget to 'Allow' the permissions request to finish setting up notifications.",
+                    tr!("terminal.notifications.allow_permissions_banner"),
                     learn_more_button,
                 ),
             };
@@ -128,7 +123,7 @@ pub fn render_inline_notifications_discovery_banner(
                 vec![
                     docs_button,
                     InlineBannerTextButton {
-                        text: "Configure notifications".to_string(),
+                        text: tr!("terminal.notifications.configure_notifications"),
                         text_color: active_ui_text_color,
                         button_state: InlineBannerButtonState {
                             on_click_event: TerminalAction::NotificationsDiscoveryBanner(
@@ -156,7 +151,7 @@ pub fn render_inline_notifications_discovery_banner(
         InlineBannerStyle::CallToAction,
         appearance,
         InlineBannerContent {
-            title: title.to_owned(),
+            title,
             buttons,
             close_button: Some(close_button),
             ..Default::default()

@@ -13,6 +13,7 @@ use warp_core::features::FeatureFlag;
 use warp_core::ui::appearance::Appearance;
 use warp_core::ui::theme::Fill;
 use warp_graphql::billing::AddonCreditsOption;
+use warp_i18n::tr;
 use warpui::elements::{
     Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
     Flex, FormattedTextElement, HighlightedHyperlink, Hoverable, HyperlinkUrl, MainAxisAlignment,
@@ -66,43 +67,6 @@ use crate::workspaces::workspace::{CustomerType, Workspace};
 use crate::{send_telemetry_from_ctx, WorkspaceAction};
 
 const HEADER_FONT_SIZE: f32 = 16.;
-const OVERAGE_USAGE_LINK_TEXT: &str = "View details on overage usage";
-const OVERAGE_TOGGLE_ADMIN_HEADER: &str = "Enable premium model usage overages";
-const OVERAGE_TOGGLE_USER_HEADER_ENABLED: &str = "Premium model usage overages are enabled";
-const OVERAGE_TOGGLE_USER_HEADER_DISABLED: &str = "Premium model usage overages are not enabled";
-const OVERAGE_TOGGLE_DESCRIPTION: &str = "Continue using premium models beyond your plan's limits. Usage is charged in $20 increments up to your spending limit, with any remaining balance charged on your scheduled billing date.";
-const OVERAGE_TOGGLE_USER_DESCRIPTION: &str =
-    "Ask a team admin to enable overages for more AI usage.";
-
-const SORT_MENU_ITEM_DISPLAY_NAME_A_Z_LABEL: &str = "A to Z";
-const SORT_MENU_ITEM_DISPLAY_NAME_Z_A_LABEL: &str = "Z to A";
-const SORT_MENU_ITEM_REQUEST_USAGE_ASCENDING_LABEL: &str = "Usage ascending";
-const SORT_MENU_ITEM_REQUEST_USAGE_DESCENDING_LABEL: &str = "Usage descending";
-
-const AUTO_RELOAD_EXCEED_LIMIT_WARNING_STRING: &str =
-    "Auto reload is disabled, as the next reload would exceed your monthly spend limit. Increase your limit to use auto reload.";
-const AUTO_RELOAD_DELINQUENT_WARNING_STRING: &str =
-    "Restricted due to billing issue. Update your payment method to purchase add-on credits.";
-const RESTRICTED_BILLING_USAGE_WARNING_STRING: &str =
-    "Auto reload is disabled due to recent failed reload. Please update your payment method and try again.";
-
-const OVERVIEW_TAB_TEXT: &str = "Overview";
-const USAGE_HISTORY_TAB_TEXT: &str = "Usage History";
-
-const ENTERPRISE_USAGE_CALLOUT_HEADER: &str = "Usage reporting is currently limited";
-const ENTERPRISE_USAGE_CALLOUT_BODY_ADMIN_PREFIX: &str =
-    "Enterprise credit usage isn't fully available in this view yet. For the most accurate spend tracking, ";
-const ENTERPRISE_USAGE_CALLOUT_BODY_ADMIN_LINK: &str = "visit the admin panel";
-const ENTERPRISE_USAGE_CALLOUT_BODY_ADMIN_SUFFIX: &str = ".";
-const ENTERPRISE_USAGE_CALLOUT_BODY_NON_ADMIN: &str =
-    "Enterprise credit usage isn't fully available in this view yet. Contact a team admin for detailed usage reporting.";
-
-const ADDON_CREDITS_DESCRIPTION: &str = "Add-on credits are purchased in prepaid packages that roll over each billing cycle and expire after one year. The more you purchase, the better the per-credit rate. Once your base plan credits are used, add-on credits will be consumed.";
-const ADDITIONAL_ADDON_CREDITS_DESCRIPTION_FOR_TEAM: &str =
-    "Purchased add-on credits are shared across your team.";
-
-// Cloud agent trial widget constants.
-const AMBIENT_AGENT_TRIAL_TITLE: &str = "Cloud agent trial";
 /// The threshold below which we only show the "Buy more" button (not "New agent").
 use crate::ai::request_usage_model::AMBIENT_AGENT_TRIAL_CREDIT_THRESHOLD;
 
@@ -132,17 +96,19 @@ pub enum BillingUsageTab {
 }
 impl BillingUsageTab {
     pub fn get_tab_from_label(label: &str) -> Self {
-        match label {
-            OVERVIEW_TAB_TEXT => BillingUsageTab::Overview,
-            USAGE_HISTORY_TAB_TEXT => BillingUsageTab::UsageHistory,
-            _ => BillingUsageTab::Overview,
+        if label == tr!("billing.overview") {
+            BillingUsageTab::Overview
+        } else if label == tr!("billing.usage_history") {
+            BillingUsageTab::UsageHistory
+        } else {
+            BillingUsageTab::Overview
         }
     }
 
-    pub fn label(&self) -> &str {
+    pub fn label(&self) -> String {
         match self {
-            BillingUsageTab::Overview => OVERVIEW_TAB_TEXT,
-            BillingUsageTab::UsageHistory => USAGE_HISTORY_TAB_TEXT,
+            BillingUsageTab::Overview => tr!("billing.overview"),
+            BillingUsageTab::UsageHistory => tr!("billing.usage_history"),
         }
     }
 }
@@ -288,7 +254,7 @@ impl BillingAndUsagePageView {
 
         let overage_limit_modal_view = ctx.add_typed_action_view(|ctx| {
             Modal::new(
-                Some("Overage spending limit".to_string()),
+                Some(tr!("billing.overage.spending_limit")),
                 overage_limit_modal,
                 ctx,
             )
@@ -312,7 +278,7 @@ impl BillingAndUsagePageView {
 
         let addon_credit_modal_view = ctx.add_typed_action_view(|ctx| {
             Modal::new(
-                Some("Monthly spending limit".to_string()),
+                Some(tr!("billing.monthly_spending_limit")),
                 addon_credit_modal,
                 ctx,
             )
@@ -340,7 +306,7 @@ impl BillingAndUsagePageView {
         });
 
         let load_more_button = ctx.add_typed_action_view(|_ctx| {
-            ActionButton::new("Load more", SecondaryTheme).on_click(|ctx| {
+            ActionButton::new(tr!("billing.load_more"), SecondaryTheme).on_click(|ctx| {
                 ctx.dispatch_typed_action(BillingAndUsagePageAction::RenderMoreUsageEntries);
             })
         });
@@ -445,7 +411,7 @@ impl BillingAndUsagePageView {
             }
             UserWorkspacesEvent::UpdateWorkspaceSettingsRejected(_err) => {
                 self.show_toast(
-                    "Failed to update workspace settings",
+                    tr!("billing.failed_to_update_workspace_settings"),
                     ToastFlavor::Error,
                     ctx,
                 );
@@ -458,7 +424,7 @@ impl BillingAndUsagePageView {
             UserWorkspacesEvent::PurchaseAddonCreditsSuccess => {
                 self.purchase_addon_credits_loading = false;
                 self.show_toast(
-                    "Successfully purchased add-on credits",
+                    tr!("billing.successfully_purchased_addon_credits"),
                     ToastFlavor::Success,
                     ctx,
                 );
@@ -474,9 +440,14 @@ impl BillingAndUsagePageView {
         }
     }
 
-    fn show_toast(&self, message: &str, flavor: ToastFlavor, ctx: &mut ViewContext<Self>) {
+    fn show_toast(
+        &self,
+        message: impl Into<String>,
+        flavor: ToastFlavor,
+        ctx: &mut ViewContext<Self>,
+    ) {
         ctx.emit(BillingAndUsagePageEvent::ShowToast {
-            message: message.to_string(),
+            message: message.into(),
             flavor,
         });
     }
@@ -830,22 +801,22 @@ impl TypedActionView for BillingAndUsagePageView {
                 // Build four menu items with checkmark for selected state
                 let sort_options = [
                     (
-                        SORT_MENU_ITEM_DISPLAY_NAME_A_Z_LABEL,
+                        tr!("billing.sort.display_name_a_z"),
                         SortKey::DisplayName,
                         SortOrder::Asc,
                     ),
                     (
-                        SORT_MENU_ITEM_DISPLAY_NAME_Z_A_LABEL,
+                        tr!("billing.sort.display_name_z_a"),
                         SortKey::DisplayName,
                         SortOrder::Desc,
                     ),
                     (
-                        SORT_MENU_ITEM_REQUEST_USAGE_ASCENDING_LABEL,
+                        tr!("billing.sort.usage_ascending"),
                         SortKey::Requests,
                         SortOrder::Asc,
                     ),
                     (
-                        SORT_MENU_ITEM_REQUEST_USAGE_DESCENDING_LABEL,
+                        tr!("billing.sort.usage_descending"),
                         SortKey::Requests,
                         SortOrder::Desc,
                     ),
@@ -859,12 +830,11 @@ impl TypedActionView for BillingAndUsagePageView {
                             (Some(k), o) if k == *key && o == *order
                         );
 
-                        let mut menu_item = MenuItemFields::new(*label).with_on_select_action(
-                            BillingAndUsagePageAction::ChangeUsageSort {
+                        let mut menu_item = MenuItemFields::new(label.clone())
+                            .with_on_select_action(BillingAndUsagePageAction::ChangeUsageSort {
                                 key: *key,
                                 order: *order,
-                            },
-                        );
+                            });
 
                         menu_item = if is_selected {
                             menu_item.with_icon(Icon::Check)
@@ -1109,17 +1079,21 @@ impl BillingAndUsagePageView {
         let fg = theme.foreground().into_solid();
         let bg = theme.background().into_solid();
 
-        let title = Text::new_inline(AMBIENT_AGENT_TRIAL_TITLE, appearance.ui_font_family(), 14.)
-            .with_color(theme.active_ui_text_color().into())
-            .with_style(Properties::default().weight(Weight::Semibold))
-            .finish();
+        let title = Text::new_inline(
+            tr!("billing.cloud_agent_trial"),
+            appearance.ui_font_family(),
+            14.,
+        )
+        .with_color(theme.active_ui_text_color().into())
+        .with_style(Properties::default().weight(Weight::Semibold))
+        .finish();
 
         let credits_text = if credits_remaining == 1 {
-            "1 credit remaining".to_string()
+            tr!("billing.one_credit_remaining")
         } else {
-            format!(
-                "{} credits remaining",
-                credits_remaining.separate_with_commas()
+            tr!(
+                "billing.credits_remaining",
+                count = credits_remaining.separate_with_commas()
             )
         };
         let credits_label = Text::new_inline(credits_text, appearance.ui_font_family(), 12.)
@@ -1141,7 +1115,7 @@ impl BillingAndUsagePageView {
                     ButtonVariant::Secondary,
                     self.ambient_trial_new_agent_button.clone(),
                 )
-                .with_text_label("New agent".to_string())
+                .with_text_label(tr!("agent.new_agent"))
                 .with_style(UiComponentStyles {
                     font_color: Some(bg),
                     background: Some(fg.into()),
@@ -1178,7 +1152,7 @@ impl BillingAndUsagePageView {
                     ButtonVariant::Secondary,
                     self.ambient_trial_buy_more_button.clone(),
                 )
-                .with_text_label("Buy more".to_string())
+                .with_text_label(tr!("billing.buy_more"))
                 .with_style(UiComponentStyles {
                     background: Some(bg.into()),
                     font_size: Some(14.),
@@ -1264,16 +1238,19 @@ impl BillingAndUsagePageView {
         let enabled_and_not_delinquent = enabled && !is_delinquent;
 
         let (header_text, description_text) = if has_admin_permissions {
-            (OVERAGE_TOGGLE_ADMIN_HEADER, OVERAGE_TOGGLE_DESCRIPTION)
+            (
+                tr!("billing.overage.admin_header"),
+                tr!("billing.overage.description"),
+            )
         } else if enabled {
             (
-                OVERAGE_TOGGLE_USER_HEADER_ENABLED,
-                OVERAGE_TOGGLE_DESCRIPTION,
+                tr!("billing.overage.user_header_enabled"),
+                tr!("billing.overage.description"),
             )
         } else {
             (
-                OVERAGE_TOGGLE_USER_HEADER_DISABLED,
-                OVERAGE_TOGGLE_USER_DESCRIPTION,
+                tr!("billing.overage.user_header_disabled"),
+                tr!("billing.overage.user_description"),
             )
         };
 
@@ -1370,7 +1347,7 @@ impl BillingAndUsagePageView {
         let spend_limit_text = if let Some(cents) = usage_settings.max_monthly_spend_cents {
             format!("${:.2}", cents as f64 / 100.0)
         } else {
-            "Not set".to_string()
+            tr!("billing.not_set")
         };
 
         let info_icon = render_info_icon(
@@ -1379,14 +1356,12 @@ impl BillingAndUsagePageView {
                 mouse_state: self.ubp_info_icon_mouse_state.clone(),
                 on_click_action: None,
                 secondary_text: None,
-                tooltip_override_text: Some(
-                    "Sets the monthly overage spending limit beyond the plan amount".to_string(),
-                ),
+                tooltip_override_text: Some(tr!("billing.overage.monthly_limit_tooltip")),
             },
         );
 
         let label = Text::new_inline(
-            "Monthly overage spending limit",
+            tr!("billing.overage.monthly_limit"),
             appearance.ui_font_family(),
             12.,
         )
@@ -1455,7 +1430,7 @@ impl BillingAndUsagePageView {
                 appearance
                     .ui_builder()
                     .link(
-                        OVERAGE_USAGE_LINK_TEXT.to_string(),
+                        tr!("billing.overage.view_details"),
                         None,
                         Some(Box::new(move |ctx| {
                             ctx.dispatch_typed_action(
@@ -1615,10 +1590,14 @@ impl BillingAndUsagePageView {
         let ui_builder = appearance.ui_builder();
         let theme = appearance.theme();
 
-        let header = Text::new_inline("Add-on credits", appearance.ui_font_family(), 16.)
-            .with_color(fg.into())
-            .with_style(Properties::default().weight(Weight::Bold))
-            .finish();
+        let header = Text::new_inline(
+            tr!("billing.add_on_credits"),
+            appearance.ui_font_family(),
+            16.,
+        )
+        .with_color(fg.into())
+        .with_style(Properties::default().weight(Weight::Bold))
+        .finish();
 
         let credits_value = Text::new_inline(
             bonus_credit_balance.separate_with_commas(),
@@ -1671,9 +1650,15 @@ impl BillingAndUsagePageView {
                     .current_team()
                     .is_some_and(|team| team.billing_metadata.is_on_legacy_paid_plan());
                 let (link_text, suffix) = if is_legacy_paid {
-                    ("Switch to the Build plan", " to purchase add-on credits.")
+                    (
+                        tr!("billing.switch_to_build_plan"),
+                        tr!("billing.purchase_addon_credits_suffix"),
+                    )
                 } else {
-                    ("Upgrade to the Build plan", " to purchase add-on credits.")
+                    (
+                        tr!("billing.upgrade_to_build_plan"),
+                        tr!("billing.purchase_addon_credits_suffix"),
+                    )
                 };
 
                 let text_fragments = vec![
@@ -1713,7 +1698,7 @@ impl BillingAndUsagePageView {
             // they're on an Enterprise-like plan. For admins, we show them a message to contact their
             // Account Executive.
             (false, false, true) => {
-                let paragraph_text = "Contact your Account Executive for more add-on credits.";
+                let paragraph_text = tr!("billing.contact_account_executive_more_addon_credits");
                 Some(
                     ui_builder
                         .paragraph(paragraph_text)
@@ -1728,7 +1713,7 @@ impl BillingAndUsagePageView {
             // Every other case relates to not being a team admin. If you aren't an admin, we show
             // a generic message telling you to talk to them.
             (_, _, false) => {
-                let paragraph_text = "Contact a team admin to purchase add-on credits.";
+                let paragraph_text = tr!("billing.contact_team_admin_purchase_addon_credits");
                 Some(
                     ui_builder
                         .paragraph(paragraph_text)
@@ -1765,9 +1750,9 @@ impl BillingAndUsagePageView {
             .unwrap_or(1);
 
         let paragraph_text = if team_member_count > 1 {
-            format!("{ADDON_CREDITS_DESCRIPTION} {ADDITIONAL_ADDON_CREDITS_DESCRIPTION_FOR_TEAM}")
+            tr!("billing.addon_credits_description_for_team")
         } else {
-            ADDON_CREDITS_DESCRIPTION.to_string()
+            tr!("billing.addon_credits_description")
         };
         let paragraph = ui_builder
             .paragraph(paragraph_text)
@@ -1784,9 +1769,7 @@ impl BillingAndUsagePageView {
                 mouse_state: self.addon_info_icon_mouse_state.clone(),
                 on_click_action: None,
                 secondary_text: None,
-                tooltip_override_text: Some(
-                    "Sets the monthly limit spent on add-on credits".to_string(),
-                ),
+                tooltip_override_text: Some(tr!("billing.addon_monthly_limit_tooltip")),
             },
         );
 
@@ -1800,7 +1783,10 @@ impl BillingAndUsagePageView {
         let monthly_spend_row = Flex::row()
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
             .with_children([
-                ui_builder.span("Monthly spend limit").build().finish(),
+                ui_builder
+                    .span(tr!("billing.monthly_spend_limit"))
+                    .build()
+                    .finish(),
                 Shrinkable::new(1., Align::new(info_icon).left().finish()).finish(),
                 icon_button(
                     appearance,
@@ -1829,10 +1815,13 @@ impl BillingAndUsagePageView {
                 let cost_cents = bonus_grants.cents_spent;
                 let cost_dollars = cost_cents as f64 / 100.0;
 
-                let label =
-                    Text::new_inline("Purchased this month", appearance.ui_font_family(), 12.)
-                        .with_color(appearance.theme().active_ui_text_color().into())
-                        .finish();
+                let label = Text::new_inline(
+                    tr!("billing.purchased_this_month"),
+                    appearance.ui_font_family(),
+                    12.,
+                )
+                .with_color(appearance.theme().active_ui_text_color().into())
+                .finish();
 
                 let credits_text = if credits_purchased == 1 {
                     "1 credit".to_string()
@@ -1915,15 +1904,15 @@ impl BillingAndUsagePageView {
         };
 
         let auto_reload_switch = Container::new(render_body_item::<BillingAndUsagePageAction>(
-            "Auto reload".into(),
+            tr!("billing.auto_reload"),
             None,
             Default::default(),
             Default::default(),
             appearance,
             auto_reload_switch,
-            Some(format!(
-                "When enabled, auto reload will automatically purchase {auto_reload_amount} \
-                credits when your add-on credit balance reaches 100 credits remaining."
+            Some(tr!(
+                "billing.auto_reload_description",
+                credits = auto_reload_amount
             )),
         ))
         .with_padding_right(-TOGGLE_BUTTON_RIGHT_PADDING)
@@ -1983,9 +1972,9 @@ impl BillingAndUsagePageView {
         };
 
         let button_text = if purchase_addon_credits_loading {
-            "Buying…".to_string()
+            tr!("billing.buying")
         } else {
-            "Buy".to_string()
+            tr!("billing.buy")
         };
 
         let would_exceed_limit = selected_option.is_some_and(|option| {
@@ -2050,14 +2039,16 @@ impl BillingAndUsagePageView {
         if auto_reload_enabled {
             card_content_upper.add_child(buy_row.finish());
             if delinquent_due_to_payment_issue {
-                card_content_upper.add_child(self.render_warning_row(
-                    appearance,
-                    AUTO_RELOAD_DELINQUENT_WARNING_STRING.to_string(),
-                ));
+                card_content_upper.add_child(
+                    self.render_warning_row(
+                        appearance,
+                        tr!("billing.auto_reload_delinquent_warning"),
+                    ),
+                );
             } else if would_exceed_limit {
                 card_content_upper.add_child(self.render_warning_row(
                     appearance,
-                    AUTO_RELOAD_EXCEED_LIMIT_WARNING_STRING.to_string(),
+                    tr!("billing.auto_reload_exceed_limit_warning"),
                 ));
             }
             let card_upper = Container::new(card_content_upper.finish())
@@ -2076,33 +2067,35 @@ impl BillingAndUsagePageView {
                 .finish();
 
             let mut card_content_lower_children = vec![
-                ui_builder.span("One-time purchase").build().finish(),
+                ui_builder
+                    .span(tr!("billing.one_time_purchase"))
+                    .build()
+                    .finish(),
                 buy_row.finish(),
             ];
 
             if delinquent_due_to_payment_issue {
-                card_content_lower_children.push(self.render_warning_row(
-                    appearance,
-                    AUTO_RELOAD_DELINQUENT_WARNING_STRING.to_string(),
-                ));
+                card_content_lower_children.push(
+                    self.render_warning_row(
+                        appearance,
+                        tr!("billing.auto_reload_delinquent_warning"),
+                    ),
+                );
             } else if workspace
                 .billing_metadata
                 .has_failed_addon_credit_auto_reload_status()
             {
-                card_content_lower_children.push(self.render_warning_row(
-                    appearance,
-                    RESTRICTED_BILLING_USAGE_WARNING_STRING.to_string(),
-                ));
+                card_content_lower_children.push(
+                    self.render_warning_row(appearance, tr!("billing.auto_reload_failed_warning")),
+                );
             } else if would_exceed_limit {
                 let warning_fragments = vec![
-                    FormattedTextFragment::plain_text(
-                        "Reloading would exceed your monthly limit. ",
-                    ),
+                    FormattedTextFragment::plain_text(tr!("billing.reloading_exceed_limit_prefix")),
                     FormattedTextFragment::hyperlink_action(
-                        "Increase your limit",
+                        tr!("billing.increase_your_limit"),
                         BillingAndUsagePageAction::ShowAddOnCreditModal,
                     ),
-                    FormattedTextFragment::plain_text(" to continue."),
+                    FormattedTextFragment::plain_text(tr!("billing.to_continue_suffix")),
                 ];
                 card_content_lower_children
                     .push(self.render_warning_row_with_link(appearance, warning_fragments));
@@ -2174,9 +2167,13 @@ impl BillingAndUsagePageView {
 
         let mut left_side_component =
             Flex::row().with_cross_axis_alignment(CrossAxisAlignment::Center);
-        let label = Text::new_inline("Total overages", appearance.ui_font_family(), 12.)
-            .with_color(appearance.theme().active_ui_text_color().into())
-            .finish();
+        let label = Text::new_inline(
+            tr!("billing.total_overages"),
+            appearance.ui_font_family(),
+            12.,
+        )
+        .with_color(appearance.theme().active_ui_text_color().into())
+        .finish();
 
         left_side_component.add_child(Container::new(label).with_margin_right(8.).finish());
 
@@ -2201,7 +2198,7 @@ impl BillingAndUsagePageView {
         if let Some(period_end) = total_overages_period_end {
             let local_period_end = period_end.with_timezone(&Local);
             let formatted_date = local_period_end.format("%b %d at %-I:%M %p").to_string();
-            let billing_date_text = format!("Usage resets on {formatted_date}");
+            let billing_date_text = tr!("billing.usage_resets_on", date = formatted_date);
             left_side_component.add_child(
                 Container::new(
                     Text::new_inline(billing_date_text, appearance.ui_font_family(), 12.)
@@ -2250,17 +2247,17 @@ impl BillingAndUsagePageView {
         if let Some(info) = prorated_request_limits_info {
             if info.is_request_limit_prorated {
                 row.add_child(render_info_icon(
-                appearance,
-                AdditionalInfo::<BillingAndUsagePageAction> {
-                    mouse_state: info.mouse_state,
-                    on_click_action: None,
-                    secondary_text: None,
-                    tooltip_override_text: match info.is_current_user {
-                        true => Some("Your credit limit is prorated because you joined midway through the billing cycle.".to_string()),
-                        false => Some("This credit limit is prorated because this user joined midway through the billing cycle.".to_string()),
+                    appearance,
+                    AdditionalInfo::<BillingAndUsagePageAction> {
+                        mouse_state: info.mouse_state,
+                        on_click_action: None,
+                        secondary_text: None,
+                        tooltip_override_text: match info.is_current_user {
+                            true => Some(tr!("billing.prorated_current_user_tooltip")),
+                            false => Some(tr!("billing.prorated_other_user_tooltip")),
+                        },
                     },
-                },
-            ))
+                ))
             }
         }
 
@@ -2278,11 +2275,11 @@ impl BillingAndUsagePageView {
         }
 
         let request_count_label = if workspace_is_delinquent_due_to_payment_issue {
-            "Restricted due to billing issue".to_string()
+            tr!("billing.restricted_due_to_billing_issue")
         } else {
             match divisor {
                 Some(Divisor::Unlimited) => {
-                    format!("{}/Unlimited", used.separate_with_commas())
+                    tr!("billing.used_unlimited", used = used.separate_with_commas())
                 }
                 Some(Divisor::Limit(limit)) => format!(
                     "{}/{}",
@@ -2365,9 +2362,8 @@ impl BillingAndUsagePageView {
             )
             .finish()
         } else {
-            let header = "Credits";
-            let description =
-                format!("This is the {refresh_duration} limit of AI credits for your account.");
+            let header = tr!("billing.credits");
+            let description = tr!("ai.credits_limit_description", duration = refresh_duration);
 
             let request_usage_description = FormattedTextElement::from_str(
                 description,
@@ -2455,9 +2451,10 @@ impl BillingAndUsagePageView {
             ),
         ];
 
+        let selected_tab_label = self.selected_tab.label();
         let tab_selector = tab_selector::render_tab_selector(
             tabs,
-            self.selected_tab.label(),
+            &selected_tab_label,
             // On click, set clicked tab as selected
             |label, ctx| {
                 ctx.dispatch_typed_action(BillingAndUsagePageAction::SelectTab(
@@ -2508,12 +2505,16 @@ impl BillingAndUsagePageView {
             .with_main_axis_alignment(MainAxisAlignment::Center)
             .with_child(
                 Container::new(
-                    Text::new_inline("Last 30 days".to_string(), appearance.ui_font_family(), 14.)
-                        .with_color(blended_colors::text_sub(
-                            appearance.theme(),
-                            appearance.theme().surface_1(),
-                        ))
-                        .finish(),
+                    Text::new_inline(
+                        tr!("billing.last_30_days"),
+                        appearance.ui_font_family(),
+                        14.,
+                    )
+                    .with_color(blended_colors::text_sub(
+                        appearance.theme(),
+                        appearance.theme().surface_1(),
+                    ))
+                    .finish(),
                 )
                 .with_vertical_margin(12.)
                 .finish(),
@@ -2621,19 +2622,23 @@ impl BillingAndUsagePageView {
                 )
                 .with_child(
                     Container::new(
-                        Text::new("No usage history", appearance.ui_font_family(), 14.)
-                            .with_color(blended_colors::text_sub(
-                                appearance.theme(),
-                                appearance.theme().surface_1(),
-                            ))
-                            .finish(),
+                        Text::new(
+                            tr!("billing.no_usage_history"),
+                            appearance.ui_font_family(),
+                            14.,
+                        )
+                        .with_color(blended_colors::text_sub(
+                            appearance.theme(),
+                            appearance.theme().surface_1(),
+                        ))
+                        .finish(),
                     )
                     .with_margin_bottom(4.)
                     .finish(),
                 )
                 .with_child(
                     Text::new(
-                        "Kick off an agent task to view usage history here.",
+                        tr!("billing.usage_history_empty"),
                         appearance.ui_font_family(),
                         14.,
                     )
@@ -2680,7 +2685,7 @@ impl BillingAndUsagePageView {
         .finish();
 
         let header = Text::new_inline(
-            ENTERPRISE_USAGE_CALLOUT_HEADER,
+            tr!("billing.enterprise_usage_callout_header"),
             appearance.ui_font_family(),
             16.,
         )
@@ -2698,12 +2703,16 @@ impl BillingAndUsagePageView {
         let body = if has_admin_permissions {
             let admin_panel_url = AdminActions::admin_panel_link_for_team(team_uid);
             let text_fragments = vec![
-                FormattedTextFragment::plain_text(ENTERPRISE_USAGE_CALLOUT_BODY_ADMIN_PREFIX),
+                FormattedTextFragment::plain_text(tr!(
+                    "billing.enterprise_usage_callout_admin_prefix"
+                )),
                 FormattedTextFragment::hyperlink(
-                    ENTERPRISE_USAGE_CALLOUT_BODY_ADMIN_LINK,
+                    tr!("billing.enterprise_usage_callout_admin_link"),
                     admin_panel_url,
                 ),
-                FormattedTextFragment::plain_text(ENTERPRISE_USAGE_CALLOUT_BODY_ADMIN_SUFFIX),
+                FormattedTextFragment::plain_text(tr!(
+                    "billing.enterprise_usage_callout_admin_suffix"
+                )),
             ];
             FormattedTextElement::new(
                 FormattedText::new([FormattedTextLine::Line(text_fragments)]),
@@ -2721,7 +2730,7 @@ impl BillingAndUsagePageView {
         } else {
             appearance
                 .ui_builder()
-                .paragraph(ENTERPRISE_USAGE_CALLOUT_BODY_NON_ADMIN)
+                .paragraph(tr!("billing.enterprise_usage_callout_non_admin"))
                 .with_style(UiComponentStyles {
                     font_color: Some(theme.sub_text_color(bg).into()),
                     font_size: Some(12.),
@@ -2778,7 +2787,10 @@ impl BillingAndUsagePageView {
             .with_child(
                 appearance
                     .ui_builder()
-                    .paragraph(format!("Resets {formatted_next_refresh_time}"))
+                    .paragraph(tr!(
+                        "billing.resets_date",
+                        date = formatted_next_refresh_time
+                    ))
                     .with_style(UiComponentStyles {
                         font_color: Some(blended_colors::text_sub(
                             appearance.theme(),
@@ -2829,7 +2841,7 @@ impl BillingAndUsagePageView {
                         Hoverable::new(self.sort_icon_mouse_state.clone(), |mouse_state| {
                             if mouse_state.is_hovered() {
                                 let tooltip =
-                                    appearance.ui_builder().tool_tip("Sort by".to_string());
+                                    appearance.ui_builder().tool_tip(tr!("common.sort_by"));
 
                                 button.add_positioned_overlay_child(
                                     tooltip.build().finish(),
@@ -2892,7 +2904,7 @@ impl BillingAndUsagePageView {
                 .with_child(
                     build_sub_header(
                         appearance,
-                        "Usage",
+                        tr!("billing.usage"),
                         Some(
                             appearance
                                 .theme()
@@ -2944,7 +2956,7 @@ impl BillingAndUsagePageView {
             };
 
             usage.add_child(self.render_ai_usage_limit_row(
-                "Team total".to_string(),
+                tr!("billing.team_total"),
                 team_total_used,
                 team_divisor,
                 ai_request_usage_model.refresh_duration_to_string(),
@@ -3064,126 +3076,130 @@ impl BillingAndUsagePageView {
 
         let auth_state = AuthStateProvider::as_ref(app).get();
 
-        let upgrade_cta_text_fragments = if let Some(team) =
-            UserWorkspaces::as_ref(app).current_team()
-        {
-            if workspace_is_delinquent_due_to_payment_issue {
-                if has_admin_permissions {
-                    vec![
-                        FormattedTextFragment::hyperlink_action(
-                            "Manage billing",
-                            BillingAndUsagePageAction::GenerateStripeBillingPortalLink {
-                                team_uid: team.uid,
-                            },
-                        ),
-                        FormattedTextFragment::plain_text(" to regain access to AI features."),
-                    ]
-                } else {
-                    // Non-admin team member - show message to contact admin
-                    vec![FormattedTextFragment::plain_text(
-                        "Contact your team admin to resolve billing issues.",
-                    )]
-                }
-            } else if team.billing_metadata.can_upgrade_to_higher_tier_plan() {
-                let upgrade_url = UserWorkspaces::upgrade_link_for_team(team.uid);
-                if has_admin_permissions {
-                    if team.billing_metadata.can_upgrade_to_build_plan() {
-                        if team.billing_metadata.is_on_legacy_paid_plan() {
-                            vec![
-                                FormattedTextFragment::hyperlink(
-                                    "Switch to the Build plan",
+        let upgrade_cta_text_fragments =
+            if let Some(team) = UserWorkspaces::as_ref(app).current_team() {
+                if workspace_is_delinquent_due_to_payment_issue {
+                    if has_admin_permissions {
+                        vec![
+                            FormattedTextFragment::hyperlink_action(
+                                tr!("billing.manage_billing"),
+                                BillingAndUsagePageAction::GenerateStripeBillingPortalLink {
+                                    team_uid: team.uid,
+                                },
+                            ),
+                            FormattedTextFragment::plain_text(tr!(
+                                "billing.regain_access_ai_features_suffix"
+                            )),
+                        ]
+                    } else {
+                        // Non-admin team member - show message to contact admin
+                        vec![FormattedTextFragment::plain_text(tr!(
+                            "billing.contact_team_admin_resolve_billing"
+                        ))]
+                    }
+                } else if team.billing_metadata.can_upgrade_to_higher_tier_plan() {
+                    let upgrade_url = UserWorkspaces::upgrade_link_for_team(team.uid);
+                    if has_admin_permissions {
+                        if team.billing_metadata.can_upgrade_to_build_plan() {
+                            if team.billing_metadata.is_on_legacy_paid_plan() {
+                                vec![
+                                    FormattedTextFragment::hyperlink(
+                                        tr!("billing.switch_to_build_plan"),
+                                        upgrade_url,
+                                    ),
+                                    FormattedTextFragment::plain_text(tr!(
+                                        "billing.flexible_pricing_suffix"
+                                    )),
+                                ]
+                            } else {
+                                let mut fragments = vec![FormattedTextFragment::hyperlink(
+                                    tr!("billing.upgrade_to_build_plan"),
                                     upgrade_url,
-                                ),
-                                FormattedTextFragment::plain_text(
-                                    " for a more flexible pricing model.",
-                                ),
-                            ]
-                        } else {
-                            let mut fragments = vec![FormattedTextFragment::hyperlink(
-                                "Upgrade to the Build plan",
-                                upgrade_url,
-                            )];
-                            if team.billing_metadata.is_byo_api_key_enabled() {
-                                fragments.push(FormattedTextFragment::plain_text(" or "));
-                                fragments.push(FormattedTextFragment::hyperlink_action(
-                                    "bring your own key",
-                                    BillingAndUsagePageAction::NavigateToByokSettings,
-                                ));
+                                )];
+                                if team.billing_metadata.is_byo_api_key_enabled() {
+                                    fragments.push(FormattedTextFragment::plain_text(tr!(
+                                        "common.or_spaced"
+                                    )));
+                                    fragments.push(FormattedTextFragment::hyperlink_action(
+                                        tr!("billing.bring_your_own_key"),
+                                        BillingAndUsagePageAction::NavigateToByokSettings,
+                                    ));
+                                }
+                                fragments.push(FormattedTextFragment::plain_text(tr!(
+                                    "billing.increased_ai_access_suffix"
+                                )));
+                                fragments
                             }
-                            fragments.push(FormattedTextFragment::plain_text(
-                                " for increased access to AI features.",
-                            ));
-                            fragments
+                        } else {
+                            let upgrade_text = match team.billing_metadata.customer_type {
+                                CustomerType::Prosumer => tr!("team.upgrade_to_turbo_plan"),
+                                CustomerType::Turbo => tr!("team.upgrade_to_lightspeed_plan"),
+                                _ => tr!("menu.upgrade"),
+                            };
+                            vec![
+                                FormattedTextFragment::hyperlink(upgrade_text, upgrade_url),
+                                FormattedTextFragment::plain_text(tr!("ai.more_usage_suffix")),
+                            ]
                         }
                     } else {
-                        let upgrade_text = match team.billing_metadata.customer_type {
-                            CustomerType::Prosumer => "Upgrade to Turbo plan",
-                            CustomerType::Turbo => "Upgrade to Lightspeed plan",
-                            _ => "Upgrade",
-                        };
-                        vec![
-                            FormattedTextFragment::hyperlink(upgrade_text, upgrade_url),
-                            FormattedTextFragment::plain_text(" to get more AI usage."),
-                        ]
+                        vec![]
                     }
+                } else if team.billing_metadata.is_on_build_plan() {
+                    vec![
+                        FormattedTextFragment::hyperlink(
+                            tr!("billing.upgrade_to_max"),
+                            UserWorkspaces::upgrade_link_for_team(team.uid),
+                        ),
+                        FormattedTextFragment::plain_text(tr!("billing.more_ai_credits_suffix")),
+                    ]
+                } else if team.billing_metadata.is_on_build_max_plan() {
+                    vec![
+                        FormattedTextFragment::hyperlink(
+                            tr!("billing.switch_to_business"),
+                            UserWorkspaces::upgrade_link_for_team(team.uid),
+                        ),
+                        FormattedTextFragment::plain_text(tr!("billing.business_security_suffix")),
+                    ]
+                } else if team.billing_metadata.is_on_build_business_plan()
+                    || team.billing_metadata.is_on_legacy_business_plan()
+                {
+                    vec![
+                        FormattedTextFragment::hyperlink(
+                            tr!("team.upgrade_to_enterprise"),
+                            "mailto:sales@warp.dev",
+                        ),
+                        FormattedTextFragment::plain_text(tr!("billing.enterprise_support_suffix")),
+                    ]
+                } else if !team.billing_metadata.is_usage_based_pricing_toggleable() {
+                    vec![
+                        FormattedTextFragment::hyperlink(
+                            tr!("team.contact_support"),
+                            "mailto:support@warp.dev",
+                        ),
+                        FormattedTextFragment::plain_text(tr!("ai.more_usage_suffix_after_link")),
+                    ]
                 } else {
                     vec![]
                 }
-            } else if team.billing_metadata.is_on_build_plan() {
-                vec![
-                    FormattedTextFragment::hyperlink(
-                        "Upgrade to Max",
-                        UserWorkspaces::upgrade_link_for_team(team.uid),
-                    ),
-                    FormattedTextFragment::plain_text(" for more AI credits."),
-                ]
-            } else if team.billing_metadata.is_on_build_max_plan() {
-                vec![
-                    FormattedTextFragment::hyperlink(
-                        "Switch to Business",
-                        UserWorkspaces::upgrade_link_for_team(team.uid),
-                    ),
-                    FormattedTextFragment::plain_text(
-                        " for security features like SSO and automatically applied zero data retention.",
-                    ),
-                ]
-            } else if team.billing_metadata.is_on_build_business_plan()
-                || team.billing_metadata.is_on_legacy_business_plan()
-            {
-                vec![
-                    FormattedTextFragment::hyperlink(
-                        "Upgrade to Enterprise",
-                        "mailto:sales@warp.dev",
-                    ),
-                    FormattedTextFragment::plain_text(" for custom limits and dedicated support."),
-                ]
-            } else if !team.billing_metadata.is_usage_based_pricing_toggleable() {
-                vec![
-                    FormattedTextFragment::hyperlink("Contact support", "mailto:support@warp.dev"),
-                    FormattedTextFragment::plain_text(" for more AI usage."),
-                ]
             } else {
-                vec![]
-            }
-        } else {
-            let user_id = auth_state.user_id().unwrap_or_default();
-            let upgrade_url = UserWorkspaces::upgrade_link(user_id);
-            let mut fragments = vec![FormattedTextFragment::hyperlink(
-                "Upgrade to the Build plan",
-                upgrade_url,
-            )];
-            if UserWorkspaces::as_ref(app).is_byo_api_key_enabled(app) {
-                fragments.push(FormattedTextFragment::plain_text(" or "));
-                fragments.push(FormattedTextFragment::hyperlink_action(
-                    "bring your own key",
-                    BillingAndUsagePageAction::NavigateToByokSettings,
-                ));
-            }
-            fragments.push(FormattedTextFragment::plain_text(
-                " for more credits and access to more models.",
-            ));
-            fragments
-        };
+                let user_id = auth_state.user_id().unwrap_or_default();
+                let upgrade_url = UserWorkspaces::upgrade_link(user_id);
+                let mut fragments = vec![FormattedTextFragment::hyperlink(
+                    tr!("billing.upgrade_to_build_plan"),
+                    upgrade_url,
+                )];
+                if UserWorkspaces::as_ref(app).is_byo_api_key_enabled(app) {
+                    fragments.push(FormattedTextFragment::plain_text(tr!("common.or_spaced")));
+                    fragments.push(FormattedTextFragment::hyperlink_action(
+                        tr!("billing.bring_your_own_key"),
+                        BillingAndUsagePageAction::NavigateToByokSettings,
+                    ));
+                }
+                fragments.push(FormattedTextFragment::plain_text(tr!(
+                    "billing.more_credits_models_suffix"
+                )));
+                fragments
+            };
 
         let mut upgrade_cta = FormattedTextElement::new(
             FormattedText::new([FormattedTextLine::Line(upgrade_cta_text_fragments)]),
@@ -3342,7 +3358,7 @@ impl BillingAndUsagePageView {
                 self.anonymous_user_sign_up_button.clone(),
             )
             .with_style(button_styles)
-            .with_text_label("Sign up".to_owned())
+            .with_text_label(tr!("auth.sign_up"))
             .build()
             .on_click(move |ctx, _, _| {
                 ctx.dispatch_typed_action(BillingAndUsagePageAction::SignupAnonymousUser);
@@ -3354,7 +3370,7 @@ impl BillingAndUsagePageView {
             .with_cross_axis_alignment(CrossAxisAlignment::End);
         let current_user_id = auth_state.user_id().unwrap_or_default();
 
-        plan_info.add_child(render_customer_type_badge(appearance, "Free".into()));
+        plan_info.add_child(render_customer_type_badge(appearance, tr!("billing.free")));
         plan_info.add_child(
             Container::new(
                 appearance
@@ -3363,7 +3379,7 @@ impl BillingAndUsagePageView {
                     .with_text_and_icon_label(
                         TextAndIcon::new(
                             TextAndIconAlignment::IconFirst,
-                            "Compare plans",
+                            tr!("billing.compare_plans"),
                             Icon::CoinsStacked.to_warpui_icon(appearance.theme().accent()),
                             MainAxisSize::Min,
                             MainAxisAlignment::Center,
@@ -3402,10 +3418,14 @@ impl BillingAndUsagePageView {
     }
 
     fn render_plan_header_text(&self, appearance: &Appearance) -> Box<dyn Element> {
-        Text::new_inline("Plan", appearance.ui_font_family(), HEADER_FONT_SIZE)
-            .with_style(Properties::default().weight(Weight::Bold))
-            .with_color(appearance.theme().active_ui_text_color().into())
-            .finish()
+        Text::new_inline(
+            tr!("billing.plan"),
+            appearance.ui_font_family(),
+            HEADER_FONT_SIZE,
+        )
+        .with_style(Properties::default().weight(Weight::Bold))
+        .with_color(appearance.theme().active_ui_text_color().into())
+        .finish()
     }
 
     fn render_team_admin_actions(
@@ -3428,7 +3448,7 @@ impl BillingAndUsagePageView {
                 .with_text_and_icon_label(
                     TextAndIcon::new(
                         TextAndIconAlignment::IconFirst,
-                        "Manage billing",
+                        tr!("billing.manage_billing"),
                         Icon::CoinsStacked.to_warpui_icon(appearance.theme().accent()),
                         MainAxisSize::Min,
                         MainAxisAlignment::Center,
@@ -3486,7 +3506,7 @@ impl BillingAndUsagePageView {
                 .with_text_and_icon_label(
                     TextAndIcon::new(
                         TextAndIconAlignment::IconFirst,
-                        "Open admin panel",
+                        tr!("billing.open_admin_panel"),
                         Icon::Users.to_warpui_icon(appearance.theme().accent()),
                         MainAxisSize::Min,
                         MainAxisAlignment::Center,
@@ -3513,7 +3533,7 @@ impl BillingAndUsagePageView {
     ) -> (Box<dyn Element>, Box<dyn Element>) {
         let current_user_id = auth_state.user_id().unwrap_or_default();
 
-        let plan_badge = render_customer_type_badge(appearance, "Free".into());
+        let plan_badge = render_customer_type_badge(appearance, tr!("billing.free"));
 
         let badge_element = Container::new(plan_badge).with_margin_right(16.).finish();
 
@@ -3524,7 +3544,7 @@ impl BillingAndUsagePageView {
                 .with_text_and_icon_label(
                     TextAndIcon::new(
                         TextAndIconAlignment::IconFirst,
-                        "Compare plans",
+                        tr!("billing.compare_plans"),
                         Icon::CoinsStacked.to_warpui_icon(appearance.theme().accent()),
                         MainAxisSize::Min,
                         MainAxisAlignment::Center,

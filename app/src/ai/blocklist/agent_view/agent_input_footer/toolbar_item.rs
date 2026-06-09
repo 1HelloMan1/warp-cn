@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use warp_i18n::tr;
 use warpui::SingletonEntity;
 
 use super::editor::AgentToolbarEditorMode;
@@ -114,20 +115,20 @@ impl AgentToolbarItemKind {
         }
     }
 
-    pub fn display_label(&self) -> &'static str {
+    pub fn display_label(&self) -> String {
         match self {
-            Self::ContextChip(_) => "Context Chip",
-            Self::ModelSelector => "Model Selector",
-            Self::NLDToggle => "Autodetection",
-            Self::VoiceInput => "Voice Input",
-            Self::FileAttach => "Attach File",
-            Self::ContextWindowUsage => "Context Usage",
-            Self::FileExplorer => "File Explorer",
-            Self::RichInput => "Rich Input",
-            Self::ShareSession => "/remote-control",
-            Self::Settings => "Settings",
-            Self::FastForwardToggle => "Fast Forward",
-            Self::HandoffToCloud => "Hand off to cloud",
+            Self::ContextChip(_) => tr!("agent.context_chip"),
+            Self::ModelSelector => tr!("agent.model_selector"),
+            Self::NLDToggle => tr!("agent.autodetection"),
+            Self::VoiceInput => tr!("agent.voice_input"),
+            Self::FileAttach => tr!("agent.attach_file"),
+            Self::ContextWindowUsage => tr!("agent.context_usage"),
+            Self::FileExplorer => tr!("agent.file_explorer"),
+            Self::RichInput => tr!("agent.rich_input"),
+            Self::ShareSession => "/remote-control".to_string(),
+            Self::Settings => tr!("settings.title"),
+            Self::FastForwardToggle => tr!("agent.fast_forward"),
+            Self::HandoffToCloud => tr!("agent.handoff_to_cloud"),
         }
     }
 

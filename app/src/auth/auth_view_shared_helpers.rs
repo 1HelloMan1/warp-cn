@@ -5,6 +5,7 @@ use warp_core::ui::appearance::Appearance;
 use warp_core::ui::builder::UiBuilder;
 use warp_core::ui::color::{darken, lighten};
 use warp_core::ui::theme::ColorScheme;
+use warp_i18n::tr;
 use warpui::assets::asset_cache::AssetSource;
 use warpui::elements::{
     Border, CacheOption, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Fill, Flex,
@@ -54,8 +55,6 @@ where
         ..Default::default()
     };
 
-    let text = "You are currently offline. An internet connection is required to use Warp for the first time.";
-
     let (button_color, button_variant) = action_button_color_and_variant(appearance);
     let button_styles = UiComponentStyles {
         font_size: Some(14.),
@@ -94,7 +93,7 @@ where
             Some(click_button_style),
             None,
         )
-        .with_centered_text_label("Learn more".into())
+        .with_centered_text_label(tr!("common.learn_more"))
         .build()
         .on_click(move |ctx, _, _| {
             ctx.dispatch_typed_action(action.clone());
@@ -105,7 +104,7 @@ where
         .with_child(
             Container::new(
                 ui_builder
-                    .paragraph(text)
+                    .paragraph(tr!("auth.offline_first_use_required"))
                     .with_style(disclaimer_styles)
                     .build()
                     .finish(),
@@ -168,10 +167,6 @@ where
         ..Default::default()
     };
 
-    let paragraph_1 = "All of Warp’s non-cloud features work offline.";
-    let paragraph_2 = "However, we require users to be online when using Warp for the first time in order to enable Warp's AI and cloud features.";
-    let paragraph_3 = "We offer cloud features to all users, and so we need an internet connection to meter AI usage, prevent abuse, and associate cloud objects with users. If you opt to use Warp logged-out, a unique ID will be attached to an anonymous user account in order to support these features.";
-
     Container::new(
         Flex::column()
             .with_cross_axis_alignment(CrossAxisAlignment::Stretch)
@@ -184,7 +179,7 @@ where
                 Container::new(
                     appearance
                         .ui_builder()
-                        .span("Using Warp Offline")
+                        .span(tr!("auth.using_warp_offline"))
                         .with_style(header_styles)
                         .build()
                         .finish(),
@@ -196,7 +191,7 @@ where
                 Container::new(
                     appearance
                         .ui_builder()
-                        .paragraph(paragraph_1)
+                        .paragraph(tr!("auth.offline_paragraph_1"))
                         .with_style(body_text_styles)
                         .build()
                         .finish(),
@@ -208,7 +203,7 @@ where
                 Container::new(
                     appearance
                         .ui_builder()
-                        .paragraph(paragraph_2)
+                        .paragraph(tr!("auth.offline_paragraph_2"))
                         .with_style(body_text_styles)
                         .build()
                         .finish(),
@@ -220,7 +215,7 @@ where
                 Container::new(
                     appearance
                         .ui_builder()
-                        .paragraph(paragraph_3)
+                        .paragraph(tr!("auth.offline_paragraph_3"))
                         .with_style(body_text_styles)
                         .build()
                         .finish(),
@@ -231,7 +226,7 @@ where
             .with_child(render_close_overlay_button(
                 appearance,
                 appearance.ui_builder(),
-                "Dismiss".into(),
+                tr!("common.dismiss"),
                 mouse_state_handle,
                 action,
             ))
@@ -362,7 +357,7 @@ pub fn render_privacy_settings_overlay_body<A: Action + Clone + 'static>(
             .with_child(
                 Container::new(
                     ui_builder
-                        .span("Privacy Settings")
+                        .span(tr!("auth.privacy_settings"))
                         .with_style(header_styles)
                         .build()
                         .finish(),
@@ -380,7 +375,7 @@ pub fn render_privacy_settings_overlay_body<A: Action + Clone + 'static>(
             .with_child(render_close_overlay_button(
                 appearance,
                 ui_builder,
-                "Done".into(),
+                tr!("common.done"),
                 handles.close_button_mouse.clone(),
                 actions.hide_overlay.clone(),
             ))
@@ -449,7 +444,11 @@ pub fn render_privacy_settings_toggles<A: Action + Clone + 'static>(
         .with_child(
             Shrinkable::new(
                 1.,
-                render_privacy_settings_section_header("Help improve Warp", appearance).finish(),
+                render_privacy_settings_section_header(
+                    tr!("privacy.help_improve_warp"),
+                    appearance,
+                )
+                .finish(),
             )
             .finish(),
         )
@@ -466,17 +465,15 @@ pub fn render_privacy_settings_toggles<A: Action + Clone + 'static>(
         )
         .finish();
 
-    let telemetry_description = render_description(
-        appearance,
-        "High-level feature usage data helps Warp's product team prioritize the roadmap.".into(),
-    );
+    let telemetry_description =
+        render_description(appearance, tr!("auth.telemetry_short_description"));
 
     let telemetry_link = Flex::row()
         .with_child(
             appearance
                 .ui_builder()
                 .link(
-                    "Learn more".into(),
+                    tr!("common.learn_more"),
                     Some(PRIVACY_URL.into()),
                     None,
                     handles.telemetry_docs_mouse.clone(),
@@ -494,7 +491,11 @@ pub fn render_privacy_settings_toggles<A: Action + Clone + 'static>(
         .with_child(
             Shrinkable::new(
                 1.,
-                render_privacy_settings_section_header("Send crash reports", appearance).finish(),
+                render_privacy_settings_section_header(
+                    tr!("privacy.send_crash_reports"),
+                    appearance,
+                )
+                .finish(),
             )
             .finish(),
         )
@@ -511,10 +512,8 @@ pub fn render_privacy_settings_toggles<A: Action + Clone + 'static>(
         )
         .finish();
 
-    let crash_reporting_description = render_description(
-        appearance,
-        "Crash reporting helps Warp's engineering team understand stability and improve performance.".into(),
-    );
+    let crash_reporting_description =
+        render_description(appearance, tr!("auth.crash_reporting_short_description"));
 
     let toggle_cloud = actions.toggle_cloud_conversation_storage.clone();
     let cloud_conversation_storage_toggle = Flex::row()
@@ -524,7 +523,7 @@ pub fn render_privacy_settings_toggles<A: Action + Clone + 'static>(
             Shrinkable::new(
                 1.,
                 render_privacy_settings_section_header(
-                    "Store AI conversations in the cloud",
+                    tr!("privacy.store_ai_conversations_cloud"),
                     appearance,
                 )
                 .finish(),
@@ -547,11 +546,10 @@ pub fn render_privacy_settings_toggles<A: Action + Clone + 'static>(
     let cloud_conversation_storage_description = render_description(
         appearance,
         if PrivacySettings::as_ref(app).is_cloud_conversation_storage_enabled {
-            "Agent conversations can be shared with others and are retained when you log in on different devices. This data is only stored for product functionality, and Warp will not use it for analytics."
+            tr!("privacy.cloud_conversations_enabled_description")
         } else {
-            "Agent conversations are only stored locally on your machine, are lost upon logout, and cannot be shared. Note: conversation data for ambient agents are still stored in the cloud."
-        }
-        .into(),
+            tr!("privacy.cloud_conversations_disabled_description")
+        },
     );
 
     let mut col = Flex::column().with_cross_axis_alignment(CrossAxisAlignment::Stretch);

@@ -1,4 +1,5 @@
 use session_sharing_protocol::common::Role;
+use warp_i18n::tr;
 use warpui::elements::{
     Container, CrossAxisAlignment, Flex, MainAxisAlignment, MouseStateHandle, ParentElement, Text,
 };
@@ -39,10 +40,10 @@ impl ViewerRequestBody {
         }
     }
 
-    fn role_label(&self) -> &str {
+    fn role_label(&self) -> String {
         match self.role {
-            Role::Executor => "edit",
-            _ => "view",
+            Role::Executor => tr!("shared_session.edit_mode"),
+            _ => tr!("shared_session.view_mode"),
         }
     }
 
@@ -64,13 +65,19 @@ impl View for ViewerRequestBody {
 
     fn render(&self, app: &AppContext) -> Box<dyn Element> {
         let appearance = Appearance::as_ref(app);
-        let header = format!("You have requested {} mode", self.role_label());
-        let text = format!("Waiting for {}...", self.display_name);
+        let header = tr!(
+            "shared_session.requested_role_mode",
+            role = self.role_label()
+        );
+        let text = tr!(
+            "shared_session.waiting_for_participant",
+            name = self.display_name.as_str()
+        );
 
         let cancel_button = appearance
             .ui_builder()
             .button(ButtonVariant::Outlined, self.mouse_state_handle.clone())
-            .with_centered_text_label(String::from("Cancel request"))
+            .with_centered_text_label(tr!("shared_session.cancel_request"))
             .with_style(UiComponentStyles {
                 font_size: Some(TEXT_FONT_SIZE),
                 font_weight: Some(Weight::Bold),

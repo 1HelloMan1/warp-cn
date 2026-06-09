@@ -1,4 +1,5 @@
 use pathfinder_color::ColorU;
+use warp_i18n::tr;
 use warpui::elements::{
     Align, ChildView, ClippedScrollStateHandle, ClippedScrollable, CrossAxisAlignment, Dismiss,
     Element, Flex, MouseStateHandle, ParentElement, ScrollbarWidth,
@@ -190,15 +191,11 @@ impl HandoffEnvironmentCreationModal {
             .with_uniform_padding(8.)
             .finish();
 
-        let dialog = Dialog::new(
-            "Create environment".to_string(),
-            None,
-            dialog_styles(appearance),
-        )
-        .with_close_button(close_button)
-        .with_child(padded_form)
-        .with_width(DIALOG_WIDTH)
-        .build();
+        let dialog = Dialog::new(tr!("environment.create"), None, dialog_styles(appearance))
+            .with_close_button(close_button)
+            .with_child(padded_form)
+            .with_width(DIALOG_WIDTH)
+            .build();
 
         let dialog = Dismiss::new(dialog.finish())
             .prevent_interaction_with_other_elements()

@@ -1,6 +1,7 @@
 use std::ops::Deref;
 
 use serde::{Serialize, Serializer};
+use warp_i18n::tr;
 use warpui::platform::Cursor;
 use warpui::ViewContext;
 
@@ -54,7 +55,7 @@ impl GridHighlightedLink {
         }
     }
 
-    pub fn tooltip_text(&self) -> &'static str {
+    pub fn tooltip_text(&self) -> String {
         match &self {
             #[cfg(feature = "local_fs")]
             GridHighlightedLink::File(file_link)
@@ -64,11 +65,11 @@ impl GridHighlightedLink {
                     .map(|path| path.is_dir())
                     .unwrap_or(false) =>
             {
-                "Open folder"
+                tr!("common.open_folder")
             }
             #[cfg(feature = "local_fs")]
-            GridHighlightedLink::File(_) => "Open file",
-            GridHighlightedLink::Url(_) => "Open link",
+            GridHighlightedLink::File(_) => tr!("common.open_file"),
+            GridHighlightedLink::Url(_) => tr!("common.open_link"),
         }
     }
 }
@@ -147,15 +148,15 @@ pub enum RichContentLink {
 }
 
 impl RichContentLink {
-    pub fn tooltip_text(&self) -> &'static str {
+    pub fn tooltip_text(&self) -> String {
         match &self {
             #[cfg(feature = "local_fs")]
             RichContentLink::FilePath { absolute_path, .. } if absolute_path.is_dir() => {
-                "Open folder"
+                tr!("common.open_folder")
             }
             #[cfg(feature = "local_fs")]
-            RichContentLink::FilePath { .. } => "Open file",
-            RichContentLink::Url(_) => "Open link",
+            RichContentLink::FilePath { .. } => tr!("common.open_file"),
+            RichContentLink::Url(_) => tr!("common.open_link"),
         }
     }
 }

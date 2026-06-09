@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use warp_core::features::FeatureFlag;
 use warp_core::ui::theme::Fill;
+use warp_i18n::tr;
 use warpui::{Action, AppContext, Element, Entity, ModelHandle};
 
 use super::item::SearchItem;
@@ -232,35 +233,37 @@ impl QueryFilter {
     }
 
     /// Returns placeholder text to be shown in an empty input when the filter is active.
-    pub fn placeholder_text(&self) -> &'static str {
+    pub fn placeholder_text(&self) -> String {
         match self {
-            QueryFilter::History => "Search history",
-            QueryFilter::Workflows => "Search workflows",
-            QueryFilter::AgentModeWorkflows => "Search prompts",
-            QueryFilter::Notebooks => "Search notebooks",
-            QueryFilter::Plans => "Search plans",
-            QueryFilter::NaturalLanguage => "e.g. replace string in file",
-            QueryFilter::Actions => "Search actions",
-            QueryFilter::Sessions => "Search sessions",
-            QueryFilter::Tabs => "Search tabs",
-            QueryFilter::Conversations => "Search conversations",
-            QueryFilter::LaunchConfigurations => "Search launch configurations",
-            QueryFilter::Drive => "Search objects in drive",
-            QueryFilter::EnvironmentVariables => "Search environment variables",
-            QueryFilter::PromptHistory => "Search prompt history",
-            QueryFilter::Files => "Search files",
-            QueryFilter::Commands => "Search commands",
-            QueryFilter::Blocks => "Search blocks",
-            QueryFilter::Code => "Search code symbols",
-            QueryFilter::Rules => "Search AI rules",
-            QueryFilter::Repos => "Search code repos",
-            QueryFilter::DiffSets => "Search diff sets",
-            QueryFilter::StaticSlashCommands => "Search static slash commands",
-            QueryFilter::Skills => "Search skills",
-            QueryFilter::BaseModels => "Search base models",
-            QueryFilter::FullTerminalUseModels => "Search full terminal use models",
+            QueryFilter::History => tr!("search.placeholder.history"),
+            QueryFilter::Workflows => tr!("search.placeholder.workflows"),
+            QueryFilter::AgentModeWorkflows => tr!("search.placeholder.prompts"),
+            QueryFilter::Notebooks => tr!("search.placeholder.notebooks"),
+            QueryFilter::Plans => tr!("search.placeholder.plans"),
+            QueryFilter::NaturalLanguage => tr!("search.placeholder.natural_language"),
+            QueryFilter::Actions => tr!("search.placeholder.actions"),
+            QueryFilter::Sessions => tr!("search.placeholder.sessions"),
+            QueryFilter::Tabs => tr!("search.placeholder.tabs"),
+            QueryFilter::Conversations => tr!("search.placeholder.conversations"),
+            QueryFilter::LaunchConfigurations => tr!("search.placeholder.launch_configurations"),
+            QueryFilter::Drive => tr!("search.placeholder.drive"),
+            QueryFilter::EnvironmentVariables => tr!("search.placeholder.environment_variables"),
+            QueryFilter::PromptHistory => tr!("search.placeholder.prompt_history"),
+            QueryFilter::Files => tr!("search.placeholder.files"),
+            QueryFilter::Commands => tr!("search.placeholder.commands"),
+            QueryFilter::Blocks => tr!("search.placeholder.blocks"),
+            QueryFilter::Code => tr!("search.placeholder.code"),
+            QueryFilter::Rules => tr!("search.placeholder.rules"),
+            QueryFilter::Repos => tr!("search.placeholder.repos"),
+            QueryFilter::DiffSets => tr!("search.placeholder.diff_sets"),
+            QueryFilter::StaticSlashCommands => tr!("search.placeholder.static_slash_commands"),
+            QueryFilter::Skills => tr!("search.placeholder.skills"),
+            QueryFilter::BaseModels => tr!("search.placeholder.base_models"),
+            QueryFilter::FullTerminalUseModels => {
+                tr!("search.placeholder.full_terminal_use_models")
+            }
             QueryFilter::CurrentDirectoryConversations => {
-                "Search conversations in current directory"
+                tr!("search.placeholder.current_directory_conversations")
             }
         }
     }
@@ -298,34 +301,36 @@ impl QueryFilter {
     }
 
     /// Returns the display name (e.g. the string to be used in UI) representing the filter.
-    pub fn display_name(&self) -> &'static str {
+    pub fn display_name(&self) -> String {
         match self {
-            QueryFilter::History => "history",
-            QueryFilter::Workflows => "workflows",
-            QueryFilter::AgentModeWorkflows => "prompts",
-            QueryFilter::Notebooks => "notebooks",
-            QueryFilter::Plans => "plans",
-            QueryFilter::NaturalLanguage => "AI command suggestions",
-            QueryFilter::Actions => "actions",
-            QueryFilter::Sessions => "sessions",
-            QueryFilter::Tabs => "tabs",
-            QueryFilter::Conversations => "conversations",
-            QueryFilter::LaunchConfigurations => "launch configurations",
-            QueryFilter::Drive => "Warp Drive",
-            QueryFilter::EnvironmentVariables => "environment variables",
-            QueryFilter::PromptHistory => "prompt history",
-            QueryFilter::Files => "files",
-            QueryFilter::Commands => "commands",
-            QueryFilter::Blocks => "blocks",
-            QueryFilter::Code => "code",
-            QueryFilter::Rules => "rules",
-            QueryFilter::Repos => "repos",
-            QueryFilter::DiffSets => "diff sets",
-            QueryFilter::StaticSlashCommands => "slash commands",
-            QueryFilter::Skills => "skills",
-            QueryFilter::BaseModels => "base models",
-            QueryFilter::FullTerminalUseModels => "full terminal use models",
-            QueryFilter::CurrentDirectoryConversations => "current directory conversations",
+            QueryFilter::History => tr!("search.filter.history"),
+            QueryFilter::Workflows => tr!("search.filter.workflows"),
+            QueryFilter::AgentModeWorkflows => tr!("search.filter.prompts"),
+            QueryFilter::Notebooks => tr!("search.filter.notebooks"),
+            QueryFilter::Plans => tr!("search.filter.plans"),
+            QueryFilter::NaturalLanguage => tr!("search.filter.ai_command_suggestions"),
+            QueryFilter::Actions => tr!("search.filter.actions"),
+            QueryFilter::Sessions => tr!("search.filter.sessions"),
+            QueryFilter::Tabs => tr!("search.filter.tabs"),
+            QueryFilter::Conversations => tr!("search.filter.conversations"),
+            QueryFilter::LaunchConfigurations => tr!("search.filter.launch_configurations"),
+            QueryFilter::Drive => tr!("settings.warp_drive"),
+            QueryFilter::EnvironmentVariables => tr!("search.filter.environment_variables"),
+            QueryFilter::PromptHistory => tr!("search.filter.prompt_history"),
+            QueryFilter::Files => tr!("search.filter.files"),
+            QueryFilter::Commands => tr!("search.filter.commands"),
+            QueryFilter::Blocks => tr!("search.filter.blocks"),
+            QueryFilter::Code => tr!("search.filter.code"),
+            QueryFilter::Rules => tr!("search.filter.rules"),
+            QueryFilter::Repos => tr!("search.filter.repos"),
+            QueryFilter::DiffSets => tr!("search.filter.diff_sets"),
+            QueryFilter::StaticSlashCommands => tr!("search.filter.slash_commands"),
+            QueryFilter::Skills => tr!("search.filter.skills"),
+            QueryFilter::BaseModels => tr!("search.filter.base_models"),
+            QueryFilter::FullTerminalUseModels => tr!("search.filter.full_terminal_use_models"),
+            QueryFilter::CurrentDirectoryConversations => {
+                tr!("search.filter.current_directory_conversations")
+            }
         }
     }
 

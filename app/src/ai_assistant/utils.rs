@@ -261,6 +261,7 @@ pub fn render_prepared_response_button(
     width: Option<f32>,
     right_left_padding: Option<f32>,
     prompt: &'static str,
+    label: String,
 ) -> Box<dyn Element> {
     let theme = appearance.theme();
     let default_button_styles = UiComponentStyles {
@@ -299,7 +300,7 @@ pub fn render_prepared_response_button(
             Some(hovered_and_clicked_styles),
             Some(hovered_and_clicked_styles),
         )
-        .with_centered_text_label(prompt.to_string())
+        .with_centered_text_label(label)
         .build()
         .with_cursor(Cursor::PointingHand)
         .on_click(move |ctx, _, _| {

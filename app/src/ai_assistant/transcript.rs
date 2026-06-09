@@ -3,6 +3,7 @@ use markdown_parser::CodeBlockText;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use warp_core::ui::builder::AnimatedButtonOptions;
+use warp_i18n::tr;
 use warpui::clipboard::ClipboardContent;
 use warpui::elements::{
     Align, Border, ChildAnchor, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
@@ -763,6 +764,7 @@ impl Transcript {
                 None,
                 Some(8.),
                 WHAT_TO_DO_NEXT_PROMPT,
+                tr!("ai_assistant.what_should_i_do_next"),
             ))
             .with_child(
                 Container::new(render_prepared_response_button(
@@ -771,6 +773,7 @@ impl Transcript {
                     None,
                     Some(8.),
                     SHOW_EXAMPLES_PROMPT,
+                    tr!("ai_assistant.show_examples"),
                 ))
                 .with_margin_left(10.)
                 .with_margin_right(10.)
@@ -782,6 +785,7 @@ impl Transcript {
                 None,
                 Some(8.),
                 HOW_DO_I_FIX_PROMPT,
+                tr!("ai_assistant.how_do_i_fix_this"),
             ))
             .finish()
     }

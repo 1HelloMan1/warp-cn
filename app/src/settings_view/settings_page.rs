@@ -9,6 +9,7 @@ use settings::Setting;
 use warp_core::settings::SyncToCloud;
 use warp_core::ui::color::blend::Blend;
 use warp_core::ui::theme::color::internal_colors;
+use warp_i18n::tr;
 use warpui::elements::new_scrollable::{
     ClippedAxisConfiguration, DualAxisConfig, SingleAxisConfig,
 };
@@ -382,12 +383,13 @@ pub fn render_separator(appearance: &Appearance) -> Box<dyn Element> {
 }
 
 pub fn render_full_pane_width_ai_button(
-    text: &str,
+    text: impl Into<String>,
     is_any_ai_enabled: bool,
     mouse_state: MouseStateHandle,
     action: AISettingsPageAction,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
+    let text = text.into();
     let (text_color, bg, icon_bg) = if is_any_ai_enabled {
         (
             appearance
@@ -405,7 +407,7 @@ pub fn render_full_pane_width_ai_button(
         )
     };
 
-    let mut button = Hoverable::new(mouse_state, |_| {
+    let mut button = Hoverable::new(mouse_state, move |_| {
         Container::new(
             Flex::row()
                 .with_main_axis_size(MainAxisSize::Max)
@@ -416,7 +418,7 @@ pub fn render_full_pane_width_ai_button(
                         1.,
                         appearance
                             .ui_builder()
-                            .wrappable_text(text.to_string(), true)
+                            .wrappable_text(text.clone(), true)
                             .with_style(UiComponentStyles {
                                 font_size: Some(CONTENT_FONT_SIZE),
                                 font_color: Some(text_color),
@@ -1328,6 +1330,14 @@ impl<V: warpui::View> PageType<V> {
         title: Option<&'static str>,
         is_dual_scrollable: bool,
     ) -> Self {
+        Self::new_monolith_with_title(widget, title.map(str::to_string), is_dual_scrollable)
+    }
+
+    pub(super) fn new_monolith_with_title(
+        widget: impl SettingsWidget<View = V> + 'static,
+        title: Option<String>,
+        is_dual_scrollable: bool,
+    ) -> Self {
         let (vertical_scroll_state, horizontal_scroll_state) = if is_dual_scrollable {
             (
                 Some(ClippedScrollStateHandle::default()),
@@ -1340,7 +1350,7 @@ impl<V: warpui::View> PageType<V> {
         Self::Monolith {
             filter: true,
             widget: Box::new(widget),
-            title: title.map(str::to_string),
+            title,
             vertical_scroll_state,
             horizontal_scroll_state,
             min_page_width: MIN_PAGE_WIDTH,
@@ -1565,7 +1575,7 @@ impl<V: warpui::View> PageType<V> {
                         let category = &categories[i];
                         FilteredCategory {
                             title: category.title.as_str(),
-                            subtitle: category.subtitle,
+                            subtitle: category.subtitle.as_deref(),
                             widgets: indices
                                 .iter()
                                 .map(|i| category.widgets[*i].as_ref())
@@ -1676,14 +1686,15 @@ impl<V: warpui::View> PageType<V> {
                 let num_categories = categories.len();
                 for (i, category) in categories.into_iter().enumerate() {
                     if !category.title.is_empty() {
+                        let title = category.title.to_string();
                         if let Some(subtitle) = category.subtitle {
                             page.add_child(render_sub_header_with_description(
                                 appearance,
-                                category.title,
-                                subtitle,
+                                title,
+                                subtitle.to_string(),
                             ));
                         } else {
-                            page.add_child(render_sub_header(appearance, category.title, None));
+                            page.add_child(render_sub_header(appearance, title, None));
                         }
                     }
                     for widget in &category.widgets {
@@ -1824,7 +1835,7 @@ pub(super) enum FilteredPageType<'a, V: warpui::View> {
 /// A grouping of related [`SettingsWidget`]s that fall under the same sub-header.
 pub(super) struct Category<V: warpui::View> {
     title: String,
-    subtitle: Option<&'static str>,
+    subtitle: Option<Cow<'static, str>>,
     widgets: Vec<Box<dyn SettingsWidget<View = V>>>,
 }
 
@@ -1840,8 +1851,8 @@ impl<V: warpui::View> Category<V> {
         }
     }
 
-    pub(super) fn with_subtitle(mut self, subtitle: &'static str) -> Self {
-        self.subtitle = Some(subtitle);
+    pub(super) fn with_subtitle(mut self, subtitle: impl Into<Cow<'static, str>>) -> Self {
+        self.subtitle = Some(subtitle.into());
         self
     }
 }
@@ -1849,7 +1860,7 @@ impl<V: warpui::View> Category<V> {
 /// A [`Category`] with only the results which match a search query.
 pub(super) struct FilteredCategory<'a, V: warpui::View> {
     pub(super) title: &'a str,
-    pub(super) subtitle: Option<&'static str>,
+    pub(super) subtitle: Option<&'a str>,
     pub(super) widgets: Vec<&'a dyn SettingsWidget<View = V>>,
 }
 
@@ -1925,5 +1936,5 @@ pub(super) fn build_reset_button(
             font_size: Some(appearance.ui_font_size() * 0.8),
             ..Default::default()
         })
-        .with_text_label("Reset to default".to_owned())
+        .with_text_label(tr!("common.reset_to_default"))
 }

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use itertools::Itertools;
+use warp_i18n::tr;
 use warpui::{AppContext, Entity};
 
 use crate::ai::agent::conversation::{AIConversation, AIConversationId};
@@ -27,11 +28,11 @@ enum ConversationSection {
 }
 
 impl ConversationSection {
-    fn title(&self) -> &'static str {
+    fn title(&self) -> String {
         match self {
-            ConversationSection::ActivePane => "Active pane conversations",
-            ConversationSection::OtherActive => "Other active conversations",
-            ConversationSection::Past => "Past conversations",
+            ConversationSection::ActivePane => tr!("command_palette.conversations.active_pane"),
+            ConversationSection::OtherActive => tr!("command_palette.conversations.other_active"),
+            ConversationSection::Past => tr!("command_palette.conversations.past"),
         }
     }
 
@@ -185,7 +186,7 @@ impl SyncDataSource for DataSource {
                                 .into(),
                             );
                         }
-                        results.push(SeparatorSearchItem::new(section.title().to_string()).into());
+                        results.push(SeparatorSearchItem::new(section.title()).into());
                     }
                 }
             }

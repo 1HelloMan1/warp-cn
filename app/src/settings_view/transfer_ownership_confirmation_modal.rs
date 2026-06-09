@@ -1,3 +1,4 @@
+use warp_i18n::tr;
 use warpui::elements::{
     Align, Container, CrossAxisAlignment, Flex, MouseStateHandle, ParentElement, Text,
 };
@@ -73,7 +74,7 @@ impl View for TransferOwnershipConfirmationModal {
                 appearance
                     .ui_builder()
                     .button(ButtonVariant::Secondary, self.cancel_mouse_state.clone())
-                    .with_text_label("Cancel".to_string())
+                    .with_text_label(tr!("common.cancel"))
                     .with_style(button_style)
                     .build()
                     .on_click(|ctx, _, _| {
@@ -86,7 +87,7 @@ impl View for TransferOwnershipConfirmationModal {
                     appearance
                         .ui_builder()
                         .button(ButtonVariant::Accent, self.confirm_mouse_state.clone())
-                        .with_text_label("Transfer".to_string())
+                        .with_text_label(tr!("common.transfer"))
                         .with_style(button_style)
                         .build()
                         .on_click(|ctx, _, _| {

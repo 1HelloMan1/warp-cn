@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use uuid::Uuid;
+use warp_i18n::tr;
 use warpui::elements::{ChildView, Container};
 use warpui::ui_components::components::{Coords, UiComponentStyles};
 use warpui::{
@@ -50,7 +51,6 @@ pub enum InstallOrigin {
     Deeplink,
 }
 
-const PAGE_TITLE_TEXT: &str = "MCP Servers";
 #[derive(Debug, Default, Copy, Clone)]
 pub enum MCPServersSettingsPage {
     #[default]
@@ -101,9 +101,9 @@ impl MCPServersSettingsPageView {
         let installation_modal_state = ModalViewState::new(installation_modal);
 
         Self {
-            page: PageType::new_monolith(
+            page: PageType::new_monolith_with_title(
                 MCPServersSettingsWidget::default(),
-                Some(PAGE_TITLE_TEXT),
+                Some(tr!("settings.mcp_servers")),
                 true,
             ),
             current_page: MCPServersSettingsPage::default(),
@@ -149,8 +149,8 @@ impl MCPServersSettingsPageView {
         ctx: &mut ViewContext<Self>,
     ) {
         let message = match server_name {
-            Some(name) => format!("Successfully logged out of {name} MCP server"),
-            None => "Successfully logged out of MCP server".to_string(),
+            Some(name) => tr!("mcp.logout_success_named", name = name),
+            None => tr!("mcp.logout_success"),
         };
         match item_id {
             ServerCardItemId::TemplatableMCP(_) => {
@@ -316,10 +316,7 @@ impl MCPServersSettingsPageView {
             log::warn!(
                 "Ignoring MCP deeplink autoinstall for '{autoinstall_param}': installation modal already open"
             );
-            self.add_error_toast(
-                "Finish the current MCP install before opening another install link.".to_string(),
-                ctx,
-            );
+            self.add_error_toast(tr!("mcp.finish_current_install_first"), ctx);
             return;
         }
 
@@ -332,7 +329,7 @@ impl MCPServersSettingsPageView {
             log::warn!(
                 "Unrecognized autoinstall value '{autoinstall_param}': no matching gallery item found"
             );
-            self.add_error_toast(format!("Unknown MCP server '{autoinstall_param}'"), ctx);
+            self.add_error_toast(tr!("mcp.unknown_server", server = autoinstall_param), ctx);
             return;
         };
 
@@ -360,7 +357,7 @@ impl MCPServersSettingsPageView {
             // gallery entry cannot be turned into a valid template. Surface the
             // failure to the user rather than silently returning.
             self.add_error_toast(
-                format!("MCP server '{gallery_title}' cannot be installed from this link."),
+                tr!("mcp.cannot_install_from_link", server = gallery_title),
                 ctx,
             );
             return;

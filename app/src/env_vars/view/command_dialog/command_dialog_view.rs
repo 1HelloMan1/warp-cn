@@ -1,5 +1,6 @@
 use warp_core::ui::appearance::Appearance;
 use warp_editor::editor::NavigationKey;
+use warp_i18n::tr;
 use warpui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, Flex, MouseStateHandle, ParentElement, Radius,
     Shrinkable,
@@ -26,12 +27,6 @@ const EDITOR_FONT_SIZE: f32 = 14.;
 const CONTAINER_PADDING: f32 = 25.;
 const ELEMENT_SPACING: f32 = 10.;
 const EDITOR_DIVIDE: f32 = 6.;
-
-const SECRET_SPAN: &str = "Secret command";
-const SAVE_BUTTON_LABEL: &str = "Save";
-const CANCEL_BUTTON_LABEL: &str = "Cancel";
-const NAME_PLACEHOLDER_TEXT: &str = "Name";
-const COMMAND_PLACEHOLDER_TEXT: &str = "Command";
 
 #[derive(Debug, Clone)]
 pub enum EnvVarCommandDialogAction {
@@ -70,7 +65,7 @@ impl EnvVarCommandDialog {
                 };
 
                 let mut editor = EditorView::single_line(options, ctx);
-                editor.set_placeholder_text(NAME_PLACEHOLDER_TEXT, ctx);
+                editor.set_placeholder_text(tr!("common.name"), ctx);
                 editor
             })
         };
@@ -98,7 +93,7 @@ impl EnvVarCommandDialog {
                 };
 
                 let mut editor = EditorView::new(options, ctx);
-                editor.set_placeholder_text(COMMAND_PLACEHOLDER_TEXT, ctx);
+                editor.set_placeholder_text(tr!("env_vars.command"), ctx);
                 editor
             })
         };
@@ -181,7 +176,7 @@ impl EnvVarCommandDialog {
         appearance: &Appearance,
         button_mouse_state: MouseStateHandle,
         action: EnvVarCommandDialogAction,
-        label_text: &str,
+        label_text: String,
         is_save: bool,
         app: &AppContext,
     ) -> Box<dyn Element> {
@@ -254,7 +249,7 @@ impl EnvVarCommandDialog {
         Container::new(
             appearance
                 .ui_builder()
-                .span(SECRET_SPAN)
+                .span(tr!("env_vars.secret_command"))
                 .with_style(UiComponentStyles {
                     font_size: Some(SPAN_FONT_SIZE),
                     ..Default::default()
@@ -306,7 +301,7 @@ impl View for EnvVarCommandDialog {
                                                     .cancel_button_mouse_state_handle
                                                     .clone(),
                                                 EnvVarCommandDialogAction::Close,
-                                                CANCEL_BUTTON_LABEL,
+                                                tr!("common.cancel"),
                                                 false,
                                                 app,
                                             ),
@@ -325,7 +320,7 @@ impl View for EnvVarCommandDialog {
                                                 .save_button_mouse_state_handle
                                                 .clone(),
                                             EnvVarCommandDialogAction::SaveCommand,
-                                            SAVE_BUTTON_LABEL,
+                                            tr!("common.save"),
                                             true,
                                             app,
                                         ),

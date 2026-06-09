@@ -8,6 +8,7 @@ use itertools::Itertools;
 use settings::Setting as _;
 use warp_completer::completer::{CommandExitStatus, CommandOutput};
 use warp_core::user_preferences::GetUserPreferences;
+use warp_i18n::tr;
 use warpui::r#async::{SpawnedFutureHandle, Timer};
 #[cfg(feature = "local_fs")]
 use warpui::WeakModelHandle;
@@ -1354,7 +1355,7 @@ impl CurrentPrompt {
                 if has_value && chip_kind.is_copyable() {
                     if let Some(chip) = chip_kind.to_chip() {
                         Some(
-                            MenuItemFields::new(format!("Copy {}", chip.title()))
+                            MenuItemFields::new(tr!("common.copy_named_item", name = chip.title()))
                                 .with_on_select_action(TerminalAction::ContextMenu(
                                     ContextMenuAction::CopyPrompt {
                                         position,

@@ -836,10 +836,9 @@ impl View {
                     if let Some(window_id) = window_id {
                         ToastStack::handle(ctx).update(ctx, |toast_stack, ctx| {
                             toast_stack.add_ephemeral_toast(
-                                DismissibleToast::error(
-                                    "Cannot switch conversations while agent is monitoring a command."
-                                        .to_string(),
-                                ),
+                                DismissibleToast::error(tr!(
+                                    "agent.cannot_switch_conversations_while_monitoring"
+                                )),
                                 window_id,
                                 ctx,
                             );
@@ -977,9 +976,9 @@ impl View {
                 if can_start_new_conversation {
                     ToastStack::handle(ctx).update(ctx, |toast_stack, ctx| {
                         toast_stack.add_ephemeral_toast(
-                            DismissibleToast::error(
-                                "Cannot start a new conversation while agent is monitoring a command.".to_string(),
-                            ),
+                            DismissibleToast::error(tr!(
+                                "agent.cannot_start_conversation_while_monitoring"
+                            )),
                             window_id,
                             ctx,
                         );

@@ -3,6 +3,7 @@ use std::path::PathBuf;
 
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
+use warp_i18n::tr;
 use warp_util::path::LineAndColumnArg;
 use warpui::elements::{Align, ConstrainedBox, Container, Flex, Icon, ParentElement, Text};
 use warpui::fonts::{Properties, Weight};
@@ -97,17 +98,20 @@ impl SearchItem for FileSearchItem {
 
     fn accessibility_label(&self) -> String {
         if self.is_directory {
-            format!("Directory: {}", self.path.display())
+            tr!(
+                "search.directory_label",
+                path = self.path.display().to_string()
+            )
         } else {
-            format!("File: {}", self.path.display())
+            tr!("search.file_label", path = self.path.display().to_string())
         }
     }
 
     fn accessibility_help_message(&self) -> Option<String> {
         Some(if self.is_directory {
-            "Press Enter to navigate to this directory".to_string()
+            tr!("search.press_enter_navigate_directory")
         } else {
-            "Press Enter to open this file".to_string()
+            tr!("search.press_enter_open_file")
         })
     }
 
@@ -161,7 +165,10 @@ impl SearchItem for CreateFileSearchItem {
         let text_color = highlight_state.sub_text_fill(appearance).into_solid();
 
         let label = Text::new_inline(
-            format!("Create {}…", &self.file_name),
+            tr!(
+                "search.create_file_ellipsis",
+                file = self.file_name.as_str()
+            ),
             appearance.ui_font_family(),
             appearance.monospace_font_size(),
         )
@@ -195,13 +202,13 @@ impl SearchItem for CreateFileSearchItem {
     }
 
     fn accessibility_label(&self) -> String {
-        format!("Create file: {}", self.file_name)
+        tr!("search.create_file_label", file = self.file_name.as_str())
     }
 
     fn accessibility_help_message(&self) -> Option<String> {
-        Some(format!(
-            "Press Enter to create {} in the current directory",
-            self.file_name
+        Some(tr!(
+            "search.press_enter_create_file",
+            file = self.file_name.as_str()
         ))
     }
 

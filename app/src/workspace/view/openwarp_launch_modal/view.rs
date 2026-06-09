@@ -5,6 +5,7 @@ use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use warp_core::ui::theme::phenomenon::PhenomenonStyle;
 use warp_core::ui::theme::Fill;
+use warp_i18n::{tr, tr_or};
 use warpui::assets::asset_cache::AssetSource;
 use warpui::elements::{
     Align, CacheOption, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius,
@@ -31,13 +32,16 @@ const OZ_URL: &str = "https://oz.warp.dev";
 
 struct InlineLink {
     text: &'static str,
+    text_key: &'static str,
     url: &'static str,
 }
 
 struct FeatureItem {
     icon: Icon,
     title: &'static str,
+    title_key: &'static str,
     description: &'static str,
+    description_key: &'static str,
     /// If set, the first occurrence of `text` in the description is rendered as a hyperlink.
     inline_link: Option<InlineLink>,
 }
@@ -46,25 +50,33 @@ const FEATURE_ITEMS: &[FeatureItem] = &[
     FeatureItem {
         icon: Icon::HeartHand,
         title: "Contribute",
+        title_key: "openwarp.feature.contribute.title",
         description: "Warp's client code is now open source. Get started by using the /feedback skill to open an issue, and follow the contribution guidelines here.",
+        description_key: "openwarp.feature.contribute.description",
         inline_link: Some(InlineLink {
             text: "here",
+            text_key: "openwarp.feature.contribute.link_text",
             url: CONTRIBUTING_URL,
         }),
     },
     FeatureItem {
         icon: Icon::Oz,
         title: "Open Automated Development",
+        title_key: "openwarp.feature.open_automated_development.title",
         description: "The Warp repo is managed by an agent-first workflow powered by Oz, our cloud agent orchestration platform.",
+        description_key: "openwarp.feature.open_automated_development.description",
         inline_link: Some(InlineLink {
             text: "Oz",
+            text_key: "openwarp.feature.open_automated_development.link_text",
             url: OZ_URL,
         }),
     },
     FeatureItem {
         icon: Icon::MessageChatSquare,
         title: "Introducing 'auto (open-weights)'",
+        title_key: "openwarp.feature.auto_open_weights.title",
         description: "We've added a new auto model that picks the best open weight model for a task, like Kimi or MiniMax.",
+        description_key: "openwarp.feature.auto_open_weights.description",
         inline_link: None,
     },
 ];
@@ -143,7 +155,7 @@ impl OpenWarpLaunchModal {
         });
 
         let cta_button = ctx.add_view(|_ctx| {
-            ActionButton::new("Visit the repo", CtaButtonTheme)
+            ActionButton::new(tr!("openwarp.visit_repo"), CtaButtonTheme)
                 .with_full_width(true)
                 .on_click(|ctx| ctx.dispatch_typed_action(OpenWarpLaunchModalAction::VisitRepo))
         });
@@ -191,7 +203,7 @@ impl OpenWarpLaunchModal {
     }
 
     fn render_badge(appearance: &Appearance) -> Box<dyn Element> {
-        let text = Text::new_inline("New".to_string(), appearance.ui_font_family(), 14.)
+        let text = Text::new_inline(tr!("common.new"), appearance.ui_font_family(), 14.)
             .with_color(PhenomenonStyle::modal_badge_text())
             .finish();
         ConstrainedBox::new(
@@ -212,7 +224,7 @@ impl OpenWarpLaunchModal {
     }
 
     fn render_title(appearance: &Appearance) -> Box<dyn Element> {
-        Text::new("Warp is now open-source", appearance.ui_font_family(), 20.)
+        Text::new(tr!("openwarp.title"), appearance.ui_font_family(), 20.)
             .with_color(PhenomenonStyle::modal_title_text())
             .with_style(Properties::default().weight(Weight::Semibold))
             .finish()
@@ -220,7 +232,7 @@ impl OpenWarpLaunchModal {
 
     fn render_description(appearance: &Appearance) -> Box<dyn Element> {
         Text::new(
-            "You, our community, can participate in building Warp using an agent-first workflow.",
+            tr!("openwarp.description"),
             appearance.ui_font_family(),
             14.,
         )
@@ -254,20 +266,27 @@ impl OpenWarpLaunchModal {
     }
 
     fn render_feature_description(item: &FeatureItem, appearance: &Appearance) -> Box<dyn Element> {
+        let description = tr_or!(item.description_key, item.description);
         let Some(link) = &item.inline_link else {
-            return Text::new(item.description, appearance.ui_font_family(), 14.)
+            return Text::new(description, appearance.ui_font_family(), 14.)
                 .with_color(PhenomenonStyle::modal_feature_description_text())
                 .finish();
         };
+        let link_text = tr_or!(link.text_key, link.text);
 
         // Build a formatted description with an inline hyperlink and inline code.
         let (before, after) = item
             .description
             .split_once(link.text)
-            .unwrap_or((item.description, ""));
+            .map(|_| {
+                description
+                    .split_once(link_text.as_str())
+                    .unwrap_or((description.as_str(), ""))
+            })
+            .unwrap_or((description.as_str(), ""));
 
         let link_fragment = FormattedTextFragment {
-            text: link.text.into(),
+            text: link_text.into(),
             styles: FormattedTextStyles {
                 underline: true,
                 hyperlink: Some(Hyperlink::Url(link.url.into())),
@@ -317,9 +336,13 @@ impl OpenWarpLaunchModal {
             .with_cross_axis_alignment(CrossAxisAlignment::Start)
             .with_spacing(2.)
             .with_child(
-                Text::new_inline(item.title.to_string(), appearance.ui_font_family(), 14.)
-                    .with_color(PhenomenonStyle::modal_feature_title_text())
-                    .finish(),
+                Text::new_inline(
+                    tr_or!(item.title_key, item.title),
+                    appearance.ui_font_family(),
+                    14.,
+                )
+                .with_color(PhenomenonStyle::modal_feature_title_text())
+                .finish(),
             )
             .with_child(Self::render_feature_description(item, appearance))
             .finish();

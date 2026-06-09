@@ -5,6 +5,7 @@ use pathfinder_geometry::vector::vec2f;
 use serde::{Deserialize, Serialize};
 use warp_core::paths::home_relative_path;
 use warp_core::ui::theme::Fill;
+use warp_i18n::tr;
 use warpui::accessibility::{AccessibilityContent, WarpA11yRole};
 use warpui::elements::{
     Align, Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
@@ -38,8 +39,6 @@ const MODAL_WIDTH: f32 = 660.;
 const SIDE_PADDING: f32 = 16.;
 const BUTTON_SIZE: f32 = 24.;
 const DOC_LINK_WIDTH: f32 = 120.;
-const SAVE_CONFIG_BUTTON_LABEL: &str = "Save Configuration";
-const OPEN_FILE_BUTTON_LABEL: &str = "Open YAML File";
 
 pub fn init(app: &mut AppContext) {
     use warpui::keymap::macros::*;
@@ -343,7 +342,7 @@ impl LaunchConfigSaveModal {
     ) -> Box<dyn Element> {
         self.save_modal_button(
             appearance,
-            SAVE_CONFIG_BUTTON_LABEL.to_owned(),
+            tr!("launch_config.save_configuration"),
             self.mouse_states.save_button_state.clone(),
             disabled,
         )
@@ -357,7 +356,7 @@ impl LaunchConfigSaveModal {
     fn render_open_file_button(&self, appearance: &Appearance) -> Box<dyn Element> {
         self.save_modal_button(
             appearance,
-            OPEN_FILE_BUTTON_LABEL.to_owned(),
+            tr!("launch_config.open_yaml_file"),
             self.mouse_states.open_file_button_state.clone(),
             false,
         )
@@ -440,7 +439,7 @@ impl LaunchConfigSaveModal {
                     1.0,
                     Align::new(
                         Text::new_inline(
-                            "Save Current Configuration",
+                            tr!("launch_config.save_current_configuration"),
                             appearance.header_font_family(),
                             appearance.header_font_size(),
                         )
@@ -529,7 +528,7 @@ impl LaunchConfigSaveModal {
                 appearance
                     .ui_builder()
                     .link(
-                        "Link to Documentation".to_string(),
+                        tr!("launch_config.link_to_documentation"),
                         Some(
                             "https://docs.warp.dev/terminal/sessions/launch-configurations"
                                 .to_string(),
@@ -550,11 +549,18 @@ impl LaunchConfigSaveModal {
         let info = match &self.save_state {
             SaveState::Success => header
                 .with_child(
-                    self.render_formatted_text_line(appearance, vec![
-                        FormattedTextFragment::plain_text("Saved successfully to "),
-                        FormattedTextFragment::inline_code(self.file_name.clone().unwrap_or_default()),
-                        FormattedTextFragment::plain_text(".")
-                    ])
+                    self.render_formatted_text_line(
+                        appearance,
+                        vec![
+                            FormattedTextFragment::plain_text(tr!(
+                                "launch_config.saved_successfully_to_prefix"
+                            )),
+                            FormattedTextFragment::inline_code(
+                                self.file_name.clone().unwrap_or_default(),
+                            ),
+                            FormattedTextFragment::plain_text("."),
+                        ],
+                    )
                     .with_padding_bottom(24.)
                     .finish(),
                 )
@@ -564,34 +570,45 @@ impl LaunchConfigSaveModal {
                     appearance,
                     match failure_type {
                         FailureType::FileAlreadyExists => {
-                            "Failed to save. A launch configuration with the same name already exists.".to_string()
+                            tr!("launch_config.save_failed_exists")
                         }
-                        FailureType::Other => "An issue was encountered while saving.".to_string(),
+                        FailureType::Other => tr!("launch_config.save_failed_other"),
                     },
                 )
                 .with_padding_bottom(24.)
                 .finish(),
             ),
             SaveState::NotSaved => {
-                let mut text = "This will save your current configuration of windows, tabs \
-                and panes to a file so you can easily open it again".to_string();
+                let mut text = tr!("launch_config.save_description");
                 if self.open_modal_keybinding_str.is_empty() {
                     text.push('.');
                 } else {
-                    text.push_str(&format!(" with {}.", self.open_modal_keybinding_str));
+                    text.push_str(&tr!(
+                        "launch_config.save_description_shortcut_suffix",
+                        shortcut = self.open_modal_keybinding_str.clone()
+                    ));
                 }
                 header
                     .with_child(
-                        self.render_formatted_text_line(appearance, vec![
-                            FormattedTextFragment::plain_text(text)
-                        ]).finish()
+                        self.render_formatted_text_line(
+                            appearance,
+                            vec![FormattedTextFragment::plain_text(text)],
+                        )
+                        .finish(),
                     )
                     .with_child(
-                        self.render_formatted_text_line(appearance, vec![
-                            FormattedTextFragment::plain_text("\nThe YAML file is saved to "),
-                            FormattedTextFragment::inline_code(home_relative_path(&launch_configs_dir())),
-                            FormattedTextFragment::plain_text("."),
-                        ])
+                        self.render_formatted_text_line(
+                            appearance,
+                            vec![
+                                FormattedTextFragment::plain_text(tr!(
+                                    "launch_config.yaml_saved_to_prefix"
+                                )),
+                                FormattedTextFragment::inline_code(home_relative_path(
+                                    &launch_configs_dir(),
+                                )),
+                                FormattedTextFragment::plain_text("."),
+                            ],
+                        )
                         .with_padding_bottom(24.)
                         .finish(),
                     )
@@ -658,10 +675,8 @@ impl View for LaunchConfigSaveModal {
 
     fn accessibility_contents(&self, _ctx: &AppContext) -> Option<AccessibilityContent> {
         Some(AccessibilityContent::new(
-            "Save Config Modal",
-            "Type the name of the file to which you want to save your
-            current configuration of windows, tabs, and panes. Use enter to save the
-            launch configuration, esc to quit the save configuration modal.",
+            tr!("launch_config.accessibility_title"),
+            tr!("launch_config.accessibility_description"),
             WarpA11yRole::PopoverRole,
         ))
     }

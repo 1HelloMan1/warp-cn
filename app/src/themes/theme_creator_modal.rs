@@ -1,6 +1,7 @@
 use std::default::Default;
 use std::path::PathBuf;
 
+use warp_i18n::tr;
 use warpui::fonts::Weight;
 use warpui::keymap::FixedBinding;
 use warpui::platform::{FilePickerConfiguration, FileType};
@@ -18,8 +19,6 @@ use crate::themes::theme_creator_body::{
 };
 use crate::view_components::DismissibleToast;
 use crate::workspace::ToastStack;
-
-const THEME_CREATOR_MODAL_HEADER: &str = "Create new theme from image";
 
 pub struct ThemeCreatorModal {
     theme_creator_modal: ViewHandle<Modal<ThemeCreatorBody>>,
@@ -59,7 +58,7 @@ impl ThemeCreatorModal {
 
         let theme_creator_modal = ctx.add_typed_action_view(|ctx| {
             Modal::new(
-                Some(THEME_CREATOR_MODAL_HEADER.to_string()),
+                Some(tr!("theme.create_from_image")),
                 theme_creator_body,
                 ctx,
             )

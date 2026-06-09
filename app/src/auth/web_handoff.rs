@@ -1,4 +1,5 @@
 use anyhow::anyhow;
+use warp_i18n::tr;
 use warpui::ui_components::components::UiComponent as _;
 use warpui::{AppContext, Element, Entity, SingletonEntity, View, ViewContext};
 use wasm_bindgen::prelude::*;
@@ -119,8 +120,10 @@ impl View for WebHandoffView {
 
     fn render(&self, app: &AppContext) -> Box<dyn Element> {
         let label = match &self.state {
-            HandoffState::LoadingFromHost | HandoffState::LoadingFromSessionCookie => "Loading...",
-            HandoffState::Failed => "Error authenticating - please refresh the page",
+            HandoffState::LoadingFromHost | HandoffState::LoadingFromSessionCookie => {
+                tr!("common.loading")
+            }
+            HandoffState::Failed => tr!("auth.error_authenticating_refresh"),
         };
 
         LoginErrorModal::new(app)

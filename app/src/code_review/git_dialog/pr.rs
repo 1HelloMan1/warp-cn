@@ -8,6 +8,7 @@ use std::path::Path;
 
 use warp_core::send_telemetry_from_ctx;
 use warp_core::ui::appearance::Appearance;
+use warp_i18n::tr;
 use warpui::elements::{
     ClippedScrollStateHandle, Container, Element, Flex, MouseStateHandle, ParentElement, Text,
 };
@@ -46,16 +47,16 @@ pub struct PrState {
     changes_scroll_state: ClippedScrollStateHandle,
 }
 
-pub(super) fn confirm_label_for() -> &'static str {
-    "Create PR"
+pub(super) fn confirm_label_for() -> String {
+    tr!("code_review.create_pr")
 }
 
 pub(super) fn confirm_icon_for() -> Icon {
     Icon::Github
 }
 
-fn loading_label_for() -> &'static str {
-    "Creating\u{2026}"
+fn loading_label_for() -> String {
+    tr!("code_review.creating")
 }
 
 /// PR mode has no prerequisites beyond a branch with commits; confirm is
@@ -234,9 +235,8 @@ pub(super) fn show_pr_created_toast(pr_info: &PrInfo, ctx: &mut ViewContext<GitD
     let window_id = ctx.window_id();
     let url = pr_info.url.clone();
     ToastStack::handle(ctx).update(ctx, |toast_stack, ctx| {
-        let link = ToastLink::new("Open PR".to_string()).with_href(url);
-        let toast =
-            DismissibleToast::default("PR successfully created.".to_string()).with_link(link);
+        let link = ToastLink::new(tr!("code_review.open_pr")).with_href(url);
+        let toast = DismissibleToast::default(tr!("code_review.pr_created")).with_link(link);
         toast_stack.add_ephemeral_toast(toast, window_id, ctx);
     });
 }
@@ -249,7 +249,8 @@ pub(super) fn render_body(
     let base_branch = state
         .base_branch_name
         .as_deref()
-        .unwrap_or("default branch");
+        .map(str::to_string)
+        .unwrap_or_else(|| tr!("code_review.default_branch"));
     let branch_name = format!("{branch_name} \u{2192} {base_branch}");
     Flex::column()
         .with_child(
@@ -266,7 +267,7 @@ fn render_changes_section(state: &PrState, appearance: &Appearance) -> Box<dyn E
     let main_color = theme.main_text_color(theme.surface_1()).into_solid();
 
     let label = Text::new(
-        "Changes",
+        tr!("code_review.changes"),
         appearance.ui_font_family(),
         appearance.ui_font_size(),
     )

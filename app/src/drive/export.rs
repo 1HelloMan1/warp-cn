@@ -10,6 +10,7 @@ use aho_corasick::{AhoCorasick, MatchKind};
 use anyhow::{anyhow, Context};
 #[cfg(feature = "local_fs")]
 use futures::AsyncWriteExt;
+use warp_i18n::tr;
 use warp_util::path::ShellFamily;
 use warpui::platform::file_picker::FilePickerError;
 use warpui::platform::{FilePickerConfiguration, OperatingSystem};
@@ -243,7 +244,7 @@ impl ExportManager {
                         .with_onclick_action(WorkspaceAction::OpenInExplorer { path: root_dir });
                 }
                 toast_stack.add_ephemeral_toast(
-                    DismissibleToast::success("Finished exporting objects".to_string())
+                    DismissibleToast::success(tr!("drive.finished_exporting_objects"))
                         .with_link(toast_link),
                     window_id,
                     ctx,

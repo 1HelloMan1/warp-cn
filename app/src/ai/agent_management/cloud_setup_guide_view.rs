@@ -7,6 +7,7 @@ use warp_completer::util::parse_current_commands_and_tokens;
 use warp_completer::ParsedTokensSnapshot;
 use warp_core::report_error;
 use warp_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
+use warp_i18n::tr;
 use warpui::clipboard::ClipboardContent;
 use warpui::elements::new_scrollable::{ClippedAxisConfiguration, DualAxisConfig, NewScrollable};
 use warpui::elements::{
@@ -118,7 +119,7 @@ impl CloudSetupGuideView {
         );
 
         let visit_oz_button = ctx.add_typed_action_view(|_| {
-            ActionButton::new("Visit Oz", SecondaryTheme)
+            ActionButton::new(tr!("agent.visit_oz"), SecondaryTheme)
                 .on_click(|ctx| ctx.dispatch_typed_action(CloudSetupGuideAction::VisitOz))
         });
 
@@ -347,39 +348,55 @@ impl CloudSetupGuideView {
         let Some((workflow, setup_step)) = (match code {
             CREATE_ENV_SLASH_CMD => Some((
                 WorkflowType::Local(
-                    Workflow::new("Create Environment", CREATE_ENV_SLASH_CMD).with_arguments(vec![
-                        Argument::new("github link or local filepath", ArgumentType::Text)
-                            .with_description("GitHub link or local filepath to the repository"),
-                    ]),
+                    Workflow::new(tr!("cloud_setup.create_environment"), CREATE_ENV_SLASH_CMD)
+                        .with_arguments(vec![Argument::new(
+                            "github link or local filepath",
+                            ArgumentType::Text,
+                        )
+                        .with_description(tr!("cloud_setup.github_or_local_repo"))]),
                 ),
                 SetupGuideStep::CreateEnvironment,
             )),
             CREATE_ENV_CLI_CMD => Some((
                 WorkflowType::Local(
-                    Workflow::new("Create Environment (CLI)", CREATE_ENV_CLI_CMD).with_arguments(
-                        vec![
-                            Argument::new("NAME", ArgumentType::Text)
-                                .with_description("Name for the environment"),
-                            Argument::new("DOCKER_IMAGE", ArgumentType::Text)
-                                .with_description("Docker image to use for the environment"),
-                        ],
-                    ),
+                    Workflow::new(
+                        tr!("cloud_setup.create_environment_cli"),
+                        CREATE_ENV_CLI_CMD,
+                    )
+                    .with_arguments(vec![
+                        Argument::new("NAME", ArgumentType::Text)
+                            .with_description(tr!("cloud_setup.environment_name")),
+                        Argument::new("DOCKER_IMAGE", ArgumentType::Text)
+                            .with_description(tr!("cloud_setup.docker_image")),
+                    ]),
                 ),
                 SetupGuideStep::CreateEnvironmentCli,
             )),
             CREATE_SLACK_INTEGRATION_CMD => Some((
                 WorkflowType::Local(
-                    Workflow::new("Create Slack Integration", CREATE_SLACK_INTEGRATION_CMD)
-                        .with_arguments(vec![Argument::new("environment_id", ArgumentType::Text)
-                            .with_description("ID of the environment to integrate with")]),
+                    Workflow::new(
+                        tr!("cloud_setup.create_slack_integration"),
+                        CREATE_SLACK_INTEGRATION_CMD,
+                    )
+                    .with_arguments(vec![Argument::new(
+                        "environment_id",
+                        ArgumentType::Text,
+                    )
+                    .with_description(tr!("cloud_setup.environment_id"))]),
                 ),
                 SetupGuideStep::CreateSlackIntegration,
             )),
             CREATE_LINEAR_INTEGRATION_CMD => Some((
                 WorkflowType::Local(
-                    Workflow::new("Create Linear Integration", CREATE_LINEAR_INTEGRATION_CMD)
-                        .with_arguments(vec![Argument::new("environment_id", ArgumentType::Text)
-                            .with_description("ID of the environment to integrate with")]),
+                    Workflow::new(
+                        tr!("cloud_setup.create_linear_integration"),
+                        CREATE_LINEAR_INTEGRATION_CMD,
+                    )
+                    .with_arguments(vec![Argument::new(
+                        "environment_id",
+                        ArgumentType::Text,
+                    )
+                    .with_description(tr!("cloud_setup.environment_id"))]),
                 ),
                 SetupGuideStep::CreateLinearIntegration,
             )),

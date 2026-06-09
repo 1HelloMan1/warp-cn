@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use anyhow::anyhow;
 use ui_components::lightbox::{LightboxImage, LightboxImageSource};
 use warp_core::report_error;
+use warp_i18n::tr;
 use warp_multi_agent_api as api;
 #[cfg(feature = "local_fs")]
 use warpui::platform::SaveFilePickerConfiguration;
@@ -360,7 +361,7 @@ fn screenshot_lightbox_image_from_download_result(
             log::warn!("Failed to load screenshot artifact {index}: {e}");
             Some(LightboxImage {
                 source: LightboxImageSource::Loading,
-                description: Some("Failed to load".to_string()),
+                description: Some(tr!("common.failed_to_load")),
             })
         }
     }
@@ -386,7 +387,7 @@ pub fn download_file_artifact<V: warpui::View>(
                 log::warn!("Failed to load file artifact {artifact_uid}: {error}");
                 show_file_download_toast(
                     &artifact_uid,
-                    DismissibleToast::error("Failed to prepare file download.".to_string()),
+                    DismissibleToast::error(tr!("artifact.failed_prepare_file_download")),
                     ctx,
                 );
             }
@@ -447,15 +448,19 @@ fn open_file_download_picker<V: warpui::View>(
                 move |_me, result, ctx| match result {
                     Ok(()) => show_file_download_toast(
                         &artifact_uid,
-                        DismissibleToast::success(format!("Downloaded {toast_filename}.")),
+                        DismissibleToast::success(tr!(
+                            "artifact.downloaded_file",
+                            filename = toast_filename,
+                        )),
                         ctx,
                     ),
                     Err(error) => {
                         log::warn!("Failed to download file artifact {artifact_uid}: {error}");
                         show_file_download_toast(
                             &artifact_uid,
-                            DismissibleToast::error(format!(
-                                "Failed to download {toast_filename}."
+                            DismissibleToast::error(tr!(
+                                "artifact.failed_download_file",
+                                filename = toast_filename,
                             )),
                             ctx,
                         );

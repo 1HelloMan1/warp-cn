@@ -1,6 +1,7 @@
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use warp_core::ui::theme::Fill;
+use warp_i18n::{t, tr};
 use warpui::assets::asset_cache::AssetSource;
 use warpui::elements::{
     Align, CacheOption, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
@@ -58,29 +59,29 @@ fn modal_terminal_magenta_overlay_1(appearance: &Appearance) -> ColorU {
 
 struct FeatureItem {
     icon: Icon,
-    title: &'static str,
-    description: &'static str,
-    badge: Option<&'static str>,
+    title_key: &'static str,
+    description_key: &'static str,
+    badge_key: Option<&'static str>,
 }
 
 const FEATURE_ITEMS: &[FeatureItem] = &[
     FeatureItem {
         icon: Icon::Cloud,
-        title: "Run any agent harness in the cloud",
-        description: "Use Oz to spin up Claude Code or Codex agents in the cloud; Oz will help you track and steer the agents.",
-        badge: None,
+        title_key: "orchestration.run_any_agent_harness",
+        description_key: "orchestration.run_any_agent_harness_description",
+        badge_key: None,
     },
     FeatureItem {
         icon: Icon::Atom,
-        title: "Multi-agent orchestration",
-        description: "Warp Agents will now orchestrate swarms of subagents, allowing you to parallelize tasks.",
-        badge: None,
+        title_key: "orchestration.multi_agent_orchestration",
+        description_key: "orchestration.multi_agent_orchestration_description",
+        badge_key: None,
     },
     FeatureItem {
         icon: Icon::Cognition,
-        title: "Agent Memory",
-        description: "Agents will now store and access long-term memories, enabling self-improvement over time.",
-        badge: Some("Research preview"),
+        title_key: "orchestration.agent_memory",
+        description_key: "orchestration.agent_memory_description",
+        badge_key: Some("orchestration.research_preview"),
     },
 ];
 
@@ -184,7 +185,7 @@ impl OrchestrationLaunchModal {
         });
 
         let learn_more_button = ctx.add_view(|_ctx| {
-            ActionButton::new("Learn more", LearnMoreButtonTheme)
+            ActionButton::new(tr!("common.learn_more"), LearnMoreButtonTheme)
                 .with_icon(Icon::LinkExternal)
                 .with_full_width(true)
                 .on_click(|ctx| {
@@ -193,7 +194,7 @@ impl OrchestrationLaunchModal {
         });
 
         let go_to_warp_button = ctx.add_view(|_ctx| {
-            ActionButton::new("Close", CtaButtonTheme)
+            ActionButton::new(tr!("common.close"), CtaButtonTheme)
                 .with_full_width(true)
                 .on_click(|ctx| ctx.dispatch_typed_action(OrchestrationLaunchModalAction::Close))
         });
@@ -247,7 +248,7 @@ impl OrchestrationLaunchModal {
     fn render_badge(appearance: &Appearance) -> Box<dyn Element> {
         let text_color = modal_terminal_magenta(appearance);
         let background_color = modal_terminal_magenta_overlay_1(appearance);
-        let text = Text::new_inline("New".to_string(), appearance.ui_font_family(), 14.)
+        let text = Text::new_inline(tr!("common.new"), appearance.ui_font_family(), 14.)
             .with_color(text_color)
             .finish();
         ConstrainedBox::new(
@@ -268,19 +269,15 @@ impl OrchestrationLaunchModal {
     }
 
     fn render_title(appearance: &Appearance) -> Box<dyn Element> {
-        Text::new(
-            "Orchestrate any agent, anywhere",
-            appearance.ui_font_family(),
-            20.,
-        )
-        .with_color(modal_text_main(appearance))
-        .with_style(Properties::default().weight(Weight::Semibold))
-        .finish()
+        Text::new(tr!("orchestration.title"), appearance.ui_font_family(), 20.)
+            .with_color(modal_text_main(appearance))
+            .with_style(Properties::default().weight(Weight::Semibold))
+            .finish()
     }
 
     fn render_description(appearance: &Appearance) -> Box<dyn Element> {
         Text::new(
-            "We've made major improvements to Warp's cloud agent orchestration platform, Oz.",
+            tr!("orchestration.description"),
             appearance.ui_font_family(),
             14.,
         )
@@ -288,11 +285,11 @@ impl OrchestrationLaunchModal {
         .finish()
     }
 
-    fn render_feature_badge(label: &'static str, appearance: &Appearance) -> Box<dyn Element> {
+    fn render_feature_badge(label: String, appearance: &Appearance) -> Box<dyn Element> {
         let font_family = appearance.ui_font_family();
         let color = modal_text_sub(appearance);
         Container::new(
-            Text::new_inline(label.to_string(), font_family, 11.)
+            Text::new_inline(label, font_family, 11.)
                 .with_color(color)
                 .finish(),
         )
@@ -317,12 +314,12 @@ impl OrchestrationLaunchModal {
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
             .with_spacing(6.);
         title_row.add_child(
-            Text::new_inline(item.title.to_string(), appearance.ui_font_family(), 14.)
+            Text::new_inline(t(item.title_key), appearance.ui_font_family(), 14.)
                 .with_color(modal_text_main(appearance))
                 .finish(),
         );
-        if let Some(badge_label) = item.badge {
-            title_row.add_child(Self::render_feature_badge(badge_label, appearance));
+        if let Some(badge_key) = item.badge_key {
+            title_row.add_child(Self::render_feature_badge(t(badge_key), appearance));
         }
 
         let text_col = Flex::column()
@@ -330,7 +327,7 @@ impl OrchestrationLaunchModal {
             .with_spacing(2.)
             .with_child(title_row.finish())
             .with_child(
-                Text::new(item.description, appearance.ui_font_family(), 14.)
+                Text::new(t(item.description_key), appearance.ui_font_family(), 14.)
                     .with_color(modal_text_sub(appearance))
                     .finish(),
             )

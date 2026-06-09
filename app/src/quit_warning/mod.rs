@@ -1,7 +1,6 @@
-use std::fmt::Write;
-
 use itertools::Itertools;
 use settings::ToggleableSetting as _;
+use warp_i18n::tr;
 use warpui::modals::{AlertDialogWithCallbacks, AppModalCallback, ModalButton};
 use warpui::{AppContext, EntityId, SingletonEntity, ViewContext, WeakViewHandle, WindowId};
 
@@ -289,48 +288,61 @@ impl<'a> UnsavedStateSummary<'a> {
         let mut info_text_lines = Vec::<String>::new();
 
         let scope_suffix = match self.scope {
-            QuitScope::Tabs(ref tabs) if tabs.len() == 1 => " in this tab.",
-            QuitScope::Window(_) => " in this window.",
-            QuitScope::Pane { .. } => " in this pane.",
-            QuitScope::App | QuitScope::Tabs(_) | QuitScope::EditorTab { .. } => ".",
+            QuitScope::Tabs(ref tabs) if tabs.len() == 1 => tr!("quit_warning.scope_in_this_tab"),
+            QuitScope::Window(_) => tr!("quit_warning.scope_in_this_window"),
+            QuitScope::Pane { .. } => tr!("quit_warning.scope_in_this_pane"),
+            QuitScope::App | QuitScope::Tabs(_) | QuitScope::EditorTab { .. } => {
+                tr!("quit_warning.scope_period")
+            }
         };
 
         if self.total_long_running_commands > 0 {
-            let mut process_info_text = format!(
-                "You have {} {} running",
-                self.total_long_running_commands,
-                pluralize(self.total_long_running_commands, "process", "processes")
+            let process_count = self.total_long_running_commands.to_string();
+            let processes = pluralize(self.total_long_running_commands, "process", "processes");
+            let mut process_info_text = tr!(
+                "quit_warning.running_processes",
+                count = process_count,
+                processes = processes
             );
             if self.windows_with_long_running_commands > 1 {
-                let _ = write!(
-                    &mut process_info_text,
-                    " in {} windows",
-                    self.windows_with_long_running_commands
-                );
+                process_info_text.push_str(&tr!(
+                    "quit_warning.in_windows",
+                    count = self.windows_with_long_running_commands.to_string()
+                ));
             } else if self.tabs_with_long_running_commands > 1 {
-                let _ = write!(
-                    &mut process_info_text,
-                    " in {} tabs",
-                    self.tabs_with_long_running_commands
-                );
+                process_info_text.push_str(&tr!(
+                    "quit_warning.in_tabs",
+                    count = self.tabs_with_long_running_commands.to_string()
+                ));
             }
-            process_info_text.push_str(scope_suffix);
+            process_info_text.push_str(&scope_suffix);
             info_text_lines.push(process_info_text);
         }
 
         if self.shared_sessions > 0 {
-            info_text_lines.push(format!(
-                "You are sharing {} {}{scope_suffix}",
-                self.shared_sessions,
-                pluralize(self.shared_sessions, "session", "sessions")
+            let session_count = self.shared_sessions.to_string();
+            let sessions = pluralize(self.shared_sessions, "session", "sessions");
+            info_text_lines.push(tr!(
+                "quit_warning.sharing_sessions",
+                count = session_count,
+                sessions = sessions,
+                scope = scope_suffix
             ));
         }
 
         if self.unsaved_code_changes {
             if let QuitScope::EditorTab { ref file_name, .. } = self.scope {
-                info_text_lines.push(format!("Do you want to save the changes you made to {}? Your changes will be discarded if you don't save them.", file_name.clone().unwrap_or("this file".to_string())));
+                info_text_lines.push(tr!(
+                    "quit_warning.save_file_changes_question",
+                    file = file_name
+                        .clone()
+                        .unwrap_or_else(|| tr!("quit_warning.this_file"))
+                ));
             } else {
-                info_text_lines.push(format!("You have unsaved file changes{scope_suffix}"));
+                info_text_lines.push(tr!(
+                    "quit_warning.unsaved_file_changes",
+                    scope = scope_suffix
+                ));
             }
         }
 
@@ -396,25 +408,30 @@ impl<'a> QuitWarningDialog<'a> {
 
         if let Some(callback) = on_confirm {
             let confirm_title = match state.scope {
-                QuitScope::Window(_) | QuitScope::Tabs(_) | QuitScope::Pane { .. } => "Yes, close",
-                QuitScope::App => "Yes, quit",
-                _ => "",
+                QuitScope::Window(_) | QuitScope::Tabs(_) | QuitScope::Pane { .. } => {
+                    tr!("quit_warning.yes_close")
+                }
+                QuitScope::App => tr!("quit_warning.yes_quit"),
+                _ => String::new(),
             };
-            buttons.push(ModalButton::for_app(confirm_title.to_string(), callback));
+            buttons.push(ModalButton::for_app(confirm_title, callback));
         }
 
         if let Some(callback) = on_save_changes {
-            buttons.push(ModalButton::for_app("Save".to_string(), callback));
+            buttons.push(ModalButton::for_app(tr!("common.save"), callback));
         }
 
         if let Some(callback) = on_discard_changes {
-            buttons.push(ModalButton::for_app("Don't Save".to_string(), callback));
+            buttons.push(ModalButton::for_app(
+                tr!("quit_warning.dont_save"),
+                callback,
+            ));
         }
 
         if let Some(callback) = on_show_processes {
             if state.total_long_running_commands > 0 {
                 buttons.push(ModalButton::for_app(
-                    "Show running processes".to_string(),
+                    tr!("quit_warning.show_running_processes"),
                     move |app| {
                         callback(app);
                     },
@@ -423,16 +440,16 @@ impl<'a> QuitWarningDialog<'a> {
         }
 
         if let Some(callback) = on_cancel {
-            buttons.push(ModalButton::for_app("Cancel".to_string(), callback));
+            buttons.push(ModalButton::for_app(tr!("common.cancel"), callback));
         }
 
         let title = match &state.scope {
-            QuitScope::Pane { .. } => "Close pane?",
-            QuitScope::Tabs(tabs) if tabs.len() == 1 => "Close tab?",
-            QuitScope::Tabs(_) => "Close tabs?",
-            QuitScope::Window(_) => "Close window?",
-            QuitScope::App => "Quit Warp?",
-            QuitScope::EditorTab { .. } => "Save changes?",
+            QuitScope::Pane { .. } => tr!("quit_warning.close_pane_question"),
+            QuitScope::Tabs(tabs) if tabs.len() == 1 => tr!("quit_warning.close_tab_question"),
+            QuitScope::Tabs(_) => tr!("quit_warning.close_tabs_question"),
+            QuitScope::Window(_) => tr!("quit_warning.close_window_question"),
+            QuitScope::App => tr!("quit_warning.quit_warp_question"),
+            QuitScope::EditorTab { .. } => tr!("quit_warning.save_changes_question"),
         };
 
         AlertDialogWithCallbacks::for_app(
