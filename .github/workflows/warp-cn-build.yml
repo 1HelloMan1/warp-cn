@@ -35,7 +35,7 @@ env:
 
 jobs:
   macos-build:
-    name: macOS warp-oss ${{ env.BUILD_PROFILE }} build
+    name: macOS warp-oss build
     runs-on: macos-14
     timeout-minutes: 90
 
