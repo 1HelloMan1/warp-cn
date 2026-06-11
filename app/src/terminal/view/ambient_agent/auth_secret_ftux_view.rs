@@ -860,7 +860,7 @@ impl AuthSecretFtuxView {
             .with_spacing(FORM_FIELD_SPACING);
 
         column.add_child(
-            Container::new(self.render_field_label("NAME", app))
+            Container::new(self.render_field_label(&tr!("common.name_upper"), app))
                 .with_padding_top(CONTENT_SECTION_SPACING)
                 .finish(),
         );
