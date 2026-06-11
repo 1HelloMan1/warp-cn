@@ -35,9 +35,15 @@ env:
 
 jobs:
   macos-build:
-    name: macOS warp-oss build
+    name: macOS ${{ matrix.target_name }} warp-oss build
     runs-on: macos-14
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target_name: macos-arm64
+            target_triple: aarch64-apple-darwin
 
     steps:
       - name: Checkout sources
@@ -67,6 +73,7 @@ jobs:
         with:
           toolchain: 1.92.0
           components: rustfmt, clippy
+          targets: ${{ matrix.target_triple }}
 
       - name: Cache cargo registry and build artifacts
         uses: Swatinem/rust-cache@v2
@@ -83,14 +90,14 @@ jobs:
         run: cargo clippy -p warp_i18n --all-targets --tests -- -D warnings
 
       - name: Check Warp library
-        run: cargo check -p warp --lib
+        run: cargo check -p warp --lib --target "${{ matrix.target_triple }}"
 
       - name: Build warp-oss
         run: |
           if [ "$BUILD_PROFILE" = "release" ]; then
-            cargo build --bin warp-oss --features gui --release
+            cargo build --bin warp-oss --features gui --release --target "${{ matrix.target_triple }}"
           else
-            cargo build --bin warp-oss --features gui
+            cargo build --bin warp-oss --features gui --target "${{ matrix.target_triple }}"
           fi
 
       - name: Install cargo-bundle
@@ -100,26 +107,34 @@ jobs:
         run: |
           pushd app
           if [ "$BUILD_PROFILE" = "release" ]; then
-            cargo bundle --bin warp-oss --features gui --release
+            cargo bundle --bin warp-oss --features gui --release --target "${{ matrix.target_triple }}"
           else
-            cargo bundle --bin warp-oss --features gui
+            cargo bundle --bin warp-oss --features gui --target "${{ matrix.target_triple }}"
           fi
           popd
+
+      - name: Prepare CN app bundle artifact
+        run: |
+          if [ "$BUILD_PROFILE" = "release" ]; then
+            cp -R "target/${{ matrix.target_triple }}/release/bundle/osx/WarpOss.app" "target/${{ matrix.target_triple }}/release/bundle/osx/WarpCN.app"
+          else
+            cp -R "target/${{ matrix.target_triple }}/debug/bundle/osx/WarpOss.app" "target/${{ matrix.target_triple }}/debug/bundle/osx/WarpCN.app"
+          fi
 
       - name: Upload warp-oss binary
         uses: actions/upload-artifact@v4
         with:
-          name: warp-oss-${{ env.BUILD_PROFILE }}-macos
+          name: warp-cn-${{ env.BUILD_PROFILE }}-${{ matrix.target_name }}-bin
           path: |
-            target/debug/warp-oss
-            target/release/warp-oss
+            target/${{ matrix.target_triple }}/debug/warp-oss
+            target/${{ matrix.target_triple }}/release/warp-oss
           if-no-files-found: ignore
 
-      - name: Upload WarpOss app bundle
+      - name: Upload WarpCN app bundle
         uses: actions/upload-artifact@v4
         with:
-          name: WarpOss-${{ env.BUILD_PROFILE }}.app
+          name: WarpCN-${{ env.BUILD_PROFILE }}-${{ matrix.target_name }}.app
           path: |
-            target/debug/bundle/osx/WarpOss.app
-            target/release/bundle/osx/WarpOss.app
+            target/${{ matrix.target_triple }}/debug/bundle/osx/WarpCN.app
+            target/${{ matrix.target_triple }}/release/bundle/osx/WarpCN.app
           if-no-files-found: error

@@ -1,0 +1,81 @@
+name: Sync Upstream CN
+
+on:
+  schedule:
+    - cron: "17 20 * * 0"
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "Upstream ref to merge"
+        required: true
+        default: "master"
+        type: string
+      build_profile:
+        description: "Build profile to trigger after a successful sync"
+        required: true
+        default: "dev"
+        type: choice
+        options:
+          - dev
+          - release
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-upstream-cn-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.upstream_ref || 'master' }}
+  BUILD_PROFILE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_profile || 'dev' }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  sync-upstream:
+    name: Merge upstream and trigger CN build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout CN repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ github.token }}
+
+      - name: Configure git author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/warpdotdev/warp.git || true
+          git fetch upstream "$UPSTREAM_REF"
+
+      - name: Merge upstream
+        id: merge
+        run: |
+          before="$(git rev-parse HEAD)"
+          git merge --no-edit "upstream/$UPSTREAM_REF"
+          after="$(git rev-parse HEAD)"
+          if [ "$before" = "$after" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push merged master
+        if: steps.merge.outputs.changed == 'true'
+        run: |
+          git push origin HEAD:master
+
+      - name: Trigger CN build
+        if: steps.merge.outputs.changed == 'true'
+        run: |
+          gh workflow run .github/workflows/warp-cn-build.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            --ref master \
+            -f build_profile="$BUILD_PROFILE"
