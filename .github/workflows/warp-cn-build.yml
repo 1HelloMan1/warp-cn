@@ -135,6 +135,22 @@ jobs:
 
           cp "$BIN_DIR/warp-oss" "$BIN_DIR/${CN_APP_NAME}"
 
+      - name: Create warp-cn DMG
+        run: |
+          if [ "$BUILD_PROFILE" = "release" ]; then
+            BUNDLE_DIR="target/${{ matrix.target_triple }}/release/bundle/osx"
+          else
+            BUNDLE_DIR="target/${{ matrix.target_triple }}/debug/bundle/osx"
+          fi
+          DMG_PATH="$BUNDLE_DIR/${CN_APP_NAME}.dmg"
+          rm -f "$DMG_PATH"
+          hdiutil create \
+            -volname "${CN_APP_NAME}" \
+            -srcfolder "$BUNDLE_DIR/${CN_APP_NAME}.app" \
+            -ov \
+            -format UDZO \
+            "$DMG_PATH"
+
       - name: Upload warp-cn binary
         uses: actions/upload-artifact@v4
         with:
@@ -151,4 +167,13 @@ jobs:
           path: |
             target/${{ matrix.target_triple }}/debug/bundle/osx/warp-cn.app
             target/${{ matrix.target_triple }}/release/bundle/osx/warp-cn.app
+          if-no-files-found: error
+
+      - name: Upload warp-cn DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: warp-cn-${{ env.BUILD_PROFILE }}-${{ matrix.target_name }}.dmg
+          path: |
+            target/${{ matrix.target_triple }}/debug/bundle/osx/warp-cn.dmg
+            target/${{ matrix.target_triple }}/release/bundle/osx/warp-cn.dmg
           if-no-files-found: error
