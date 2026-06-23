@@ -29,13 +29,15 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   BUILD_PROFILE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_profile || 'dev' }}
+  CN_APP_NAME: warp-cn
+  CN_BUNDLE_ID: dev.warp.warp-cn
   WARP_SKIP_COMMON_SKILLS_INSTALL: "1"
   NO_COLOR: "1"
   TERM: xterm-256color
 
 jobs:
   macos-build:
-    name: macOS ${{ matrix.target_name }} warp-oss build
+    name: macOS ${{ matrix.target_name }} warp-cn build
     runs-on: macos-14
     timeout-minutes: 90
     strategy:
@@ -116,25 +118,37 @@ jobs:
       - name: Prepare CN app bundle artifact
         run: |
           if [ "$BUILD_PROFILE" = "release" ]; then
-            cp -R "target/${{ matrix.target_triple }}/release/bundle/osx/WarpOss.app" "target/${{ matrix.target_triple }}/release/bundle/osx/WarpCN.app"
+            BUNDLE_DIR="target/${{ matrix.target_triple }}/release/bundle/osx"
+            BIN_DIR="target/${{ matrix.target_triple }}/release"
           else
-            cp -R "target/${{ matrix.target_triple }}/debug/bundle/osx/WarpOss.app" "target/${{ matrix.target_triple }}/debug/bundle/osx/WarpCN.app"
+            BUNDLE_DIR="target/${{ matrix.target_triple }}/debug/bundle/osx"
+            BIN_DIR="target/${{ matrix.target_triple }}/debug"
           fi
+          CN_APP_PATH="$BUNDLE_DIR/${CN_APP_NAME}.app"
+          rm -rf "$CN_APP_PATH"
+          cp -R "$BUNDLE_DIR/WarpOss.app" "$CN_APP_PATH"
 
-      - name: Upload warp-oss binary
+          /usr/libexec/PlistBuddy -c "Set :CFBundleName ${CN_APP_NAME}" "$CN_APP_PATH/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName ${CN_APP_NAME}" "$CN_APP_PATH/Contents/Info.plist" \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string ${CN_APP_NAME}" "$CN_APP_PATH/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier ${CN_BUNDLE_ID}" "$CN_APP_PATH/Contents/Info.plist"
+
+          cp "$BIN_DIR/warp-oss" "$BIN_DIR/${CN_APP_NAME}"
+
+      - name: Upload warp-cn binary
         uses: actions/upload-artifact@v4
         with:
           name: warp-cn-${{ env.BUILD_PROFILE }}-${{ matrix.target_name }}-bin
           path: |
-            target/${{ matrix.target_triple }}/debug/warp-oss
-            target/${{ matrix.target_triple }}/release/warp-oss
+            target/${{ matrix.target_triple }}/debug/warp-cn
+            target/${{ matrix.target_triple }}/release/warp-cn
           if-no-files-found: ignore
 
-      - name: Upload WarpCN app bundle
+      - name: Upload warp-cn app bundle
         uses: actions/upload-artifact@v4
         with:
-          name: WarpCN-${{ env.BUILD_PROFILE }}-${{ matrix.target_name }}.app
+          name: warp-cn-${{ env.BUILD_PROFILE }}-${{ matrix.target_name }}.app
           path: |
-            target/${{ matrix.target_triple }}/debug/bundle/osx/WarpCN.app
-            target/${{ matrix.target_triple }}/release/bundle/osx/WarpCN.app
+            target/${{ matrix.target_triple }}/debug/bundle/osx/warp-cn.app
+            target/${{ matrix.target_triple }}/release/bundle/osx/warp-cn.app
           if-no-files-found: error
