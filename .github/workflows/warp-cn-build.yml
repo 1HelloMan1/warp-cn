@@ -152,7 +152,7 @@ jobs:
             "$DMG_PATH"
 
       - name: Upload warp-cn binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: warp-cn-${{ env.BUILD_PROFILE }}-${{ matrix.target_name }}-bin
           path: |
@@ -161,7 +161,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload warp-cn app bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: warp-cn-${{ env.BUILD_PROFILE }}-${{ matrix.target_name }}.app
           path: |
@@ -170,7 +170,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload warp-cn DMG
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: warp-cn-${{ env.BUILD_PROFILE }}-${{ matrix.target_name }}.dmg
           path: |
